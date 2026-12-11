@@ -1,0 +1,133 @@
+<section class="panel" aria-label="Lista de precios">
+  <div class="calc">
+    @for (c of campos; track c.key) {
+      <div class="fl">
+        <label [for]="'cfg-' + c.key">{{ c.label }}</label>
+        <div class="affix">
+          @if (c.pre) {
+            <span class="pre">{{ c.pre }}</span>
+          }
+          <input
+            [id]="'cfg-' + c.key"
+            class="inp num"
+            [class.hasPre]="c.pre"
+            [class.hasSuf]="c.suf"
+            [class.err]="errores()[c.key]"
+            inputmode="decimal"
+            autocomplete="off"
+            [value]="borrador()[c.key] ?? ''"
+            (input)="onCampo(c.key, $event)"
+            (blur)="onBlurCampo(c.key)"
+            [attr.aria-invalid]="!!errores()[c.key]"
+            [attr.aria-describedby]="errores()[c.key] ? 'cfg-err-' + c.key : null"
+          />
+          @if (c.suf) {
+            <span class="suf">{{ c.suf }}</span>
+          }
+        </div>
+        @if (errores()[c.key]; as e) {
+          <span class="errmsg" [id]="'cfg-err-' + c.key">{{ e }}</span>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="formula">
+    <span>
+      Misma fórmula que tu hoja <b>LISTA DE PRECIOS</b>: costo + pasador = base · base + margen = precio · × dólar
+      = pesos
+    </span>
+    <div class="seg" role="group" aria-label="Moneda de la lista">
+      <button type="button" [class.on]="moneda() === 'usd'" [attr.aria-pressed]="moneda() === 'usd'" (click)="moneda.set('usd')">
+        USD
+      </button>
+      <button type="button" [class.on]="moneda() === 'ars'" [attr.aria-pressed]="moneda() === 'ars'" (click)="moneda.set('ars')">
+        Pesos
+      </button>
+    </div>
+  </div>
+
+  <div class="tb">
+    <label class="srch">
+      <ad-icon name="buscar" />
+      <span class="sr">Buscar producto</span>
+      <input type="search" placeholder="Buscá un producto" autocomplete="off" [value]="query()" (input)="onQuery($event)" />
+    </label>
+    @if (faltan()) {
+      <span class="chip c-out num">{{ faltan() }} sin costo</span>
+    }
+  </div>
+
+  <div class="tw">
+    <table class="pr-tbl">
+      <thead>
+        <tr>
+          <th scope="col">Producto</th>
+          <th scope="col" class="r">Costo USD</th>
+          <th scope="col" class="r">Con pasador</th>
+          <th scope="col" class="r">Mayorista ext.</th>
+          <th scope="col" class="r">Mayorista</th>
+          <th scope="col" class="r">Minorista</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (store.loading() && !store.productos().length) {
+          @for (i of [1, 2, 3, 4, 5]; track i) {
+            <tr aria-hidden="true">
+              <td class="pn"><span class="sk" style="width: 70%"></span></td>
+              @for (j of [1, 2, 3, 4, 5]; track j) {
+                <td class="r"><span class="sk" style="width: 70px; margin-left: auto"></span></td>
+              }
+            </tr>
+          }
+        } @else {
+          @for (f of filas(); track f.p.id) {
+            <tr>
+              <td class="pn">
+                {{ nombre(f.p) }}
+                @if (f.falta) {
+                  <div class="miss">Falta costo</div>
+                }
+              </td>
+              <td class="r costo" data-label="Costo USD">
+                <input
+                  class="inp num costo-inp"
+                  [class.err]="costoError()[f.p.id] || f.falta"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="0,00"
+                  [value]="valorCosto(f.p)"
+                  (input)="onCosto(f.p, $event)"
+                  (blur)="guardarCosto(f.p)"
+                  (keydown)="onCostoKey(f.p, $event)"
+                  [attr.aria-label]="'Costo en dólares de ' + nombre(f.p)"
+                  [attr.aria-invalid]="!!costoError()[f.p.id]"
+                />
+              </td>
+              @if (f.falta) {
+                <td class="r muted" data-label="Con pasador">—</td>
+                <td class="r muted" data-label="Mayorista ext.">—</td>
+                <td class="r muted" data-label="Mayorista">—</td>
+                <td class="r muted" data-label="Minorista">—</td>
+              } @else {
+                <td class="r" data-label="Con pasador">{{ precio(f.pr.base_usd, f.pr.base_ars) }}</td>
+                <td class="r" data-label="Mayorista ext.">{{ precio(f.pr.mayorista_ext_usd, f.pr.mayorista_ext_ars) }}</td>
+                <td class="r" data-label="Mayorista">{{ precio(f.pr.mayorista_usd, f.pr.mayorista_ars) }}</td>
+                <td class="r fuerte" data-label="Minorista">{{ precio(f.pr.minorista_usd, f.pr.minorista_ars) }}</td>
+              }
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="emptyrow" style="grid-column: 1 / -1">No encontramos productos.</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tfoot">
+    <span>Tocá el costo para editarlo. Se guarda al salir del campo.</span>
+    <span>USD truncado a 2 decimales, como en la planilla.</span>
+  </div>
+</section>

@@ -6,6 +6,7 @@ import {
   FiltroGenero,
   Product,
   esPerfume,
+  estadoDe,
 } from '../models/product.model';
 import { ProductsService } from './products.service';
 
@@ -60,7 +61,7 @@ export class CatalogFilterService {
     const q = normalizar(this.query().trim());
     const solo = this.soloStock();
     return this.productsService.products().filter((p) => {
-      if (solo && p.stock <= 0) return false;
+      if (solo && estadoDe(p) === 'pedido') return false;
       if (!q) return true;
       const txt = normalizar(
         `${p.marca} ${p.nombre} ${p.tipo ?? ''} ${CATEGORIA_LABEL[p.categoria]}`,

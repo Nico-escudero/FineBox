@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { Product, STOCK_LABEL, stockEstado } from '../../../core/models/product.model';
+import { Product, STOCK_LABEL, estadoDe } from '../../../core/models/product.model';
 import { WhatsappService } from '../../../core/services/whatsapp.service';
 import { ProductArt } from '../product-art/product-art';
 
@@ -17,7 +17,7 @@ export class ProductCard {
   /** Emite el botón que abrió el pop-up, para devolverle el foco al cerrar. */
   readonly open = output<HTMLElement>();
 
-  protected readonly estado = computed(() => stockEstado(this.product().stock));
+  protected readonly estado = computed(() => estadoDe(this.product()));
   protected readonly estadoLabel = computed(() => STOCK_LABEL[this.estado()]);
   protected readonly waLink = computed(() => this.wa.producto(this.product()));
 }

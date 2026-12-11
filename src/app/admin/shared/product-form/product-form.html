@@ -1,0 +1,277 @@
+<form class="form-grid" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+  <div class="panel">
+    <!-- Datos del producto -->
+    <fieldset class="fsec" style="border: 0; margin: 0; min-width: 0">
+      <h3>Datos del producto</h3>
+
+      <div class="fl full">
+        <label [for]="uid + '-nombre'">Nombre *</label>
+        <input
+          [id]="uid + '-nombre'"
+          class="inp"
+          formControlName="nombre"
+          placeholder="Ej.: Khamrah Qahwa"
+          autocomplete="off"
+          [class.err]="error('nombre')"
+          [attr.aria-invalid]="!!error('nombre')"
+          [attr.aria-describedby]="error('nombre') ? uid + '-nombre-err' : null"
+        />
+        @if (error('nombre'); as e) {
+          <span class="errmsg" [id]="uid + '-nombre-err'">{{ e }}</span>
+        }
+      </div>
+
+      <div class="fl">
+        <label [for]="uid + '-marca'">Marca</label>
+        <input [id]="uid + '-marca'" class="inp" formControlName="marca" placeholder="Ej.: Lattafa" autocomplete="off" />
+      </div>
+
+      <div class="fl">
+        <label [for]="uid + '-cat'">Categoría *</label>
+        <select
+          [id]="uid + '-cat'"
+          class="sel"
+          formControlName="categoria_id"
+          [class.err]="error('categoria_id')"
+          [attr.aria-invalid]="!!error('categoria_id')"
+        >
+          @for (c of store.categorias(); track c.id) {
+            <option [ngValue]="c.id">{{ c.nombre }}{{ c.visible_en_web ? '' : ' (oculta en la web)' }}</option>
+          }
+        </select>
+        @if (error('categoria_id'); as e) {
+          <span class="errmsg">{{ e }}</span>
+        }
+      </div>
+
+      <div class="fl">
+        <label [for]="uid + '-gt'">{{ perfume() ? 'Género' : 'Tipo' }}</label>
+        <select [id]="uid + '-gt'" class="sel" formControlName="genero_tipo">
+          <option value="">Sin especificar</option>
+          @for (o of opcionesGeneroTipo(); track o) {
+            <option [value]="o">{{ o }}</option>
+          }
+        </select>
+      </div>
+
+      @if (esOtro()) {
+        <div class="fl">
+          <label [for]="uid + '-otro'">¿Qué tipo?</label>
+          <input [id]="uid + '-otro'" class="inp" formControlName="tipo_otro" placeholder="Ej.: Perfume de autos" />
+        </div>
+      }
+
+      @if (!presentacionEnFicha()) {
+        <div class="fl">
+          <label [for]="uid + '-pres'">Presentación</label>
+          <input [id]="uid + '-pres'" class="inp" formControlName="presentacion" placeholder="Ej.: Caja sellada" />
+        </div>
+      }
+
+      <div class="fl full">
+        <label [for]="uid + '-desc'">Descripción para la web</label>
+        <textarea
+          [id]="uid + '-desc'"
+          class="inp ta"
+          formControlName="descripcion"
+          placeholder="Dos o tres líneas que ayuden a decidir. Si lo dejás vacío, la web muestra un texto genérico."
+        ></textarea>
+      </div>
+
+      <!-- Fotos -->
+      <div
+        class="drop"
+        [class.over]="arrastrando()"
+        (dragover)="onDragOver($event)"
+        (dragleave)="arrastrando.set(false)"
+        (drop)="onDrop($event)"
+      >
+        <span class="thumb"><ad-icon name="foto" /></span>
+        <div>
+          <b>{{ procesandoFotos() ? 'Procesando fotos…' : 'Arrastrá hasta ' + maxFotos + ' fotos' }}</b>
+          <span>JPG, PNG o WEBP. Se convierten a WEBP de 1200 px.</span>
+        </div>
+        <label class="btn b-line" [class.disabled]="fotos().length >= maxFotos">
+          Elegir fotos
+          <input
+            type="file"
+            class="sr"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            [disabled]="fotos().length >= maxFotos || procesandoFotos()"
+            (change)="onFileInput($event)"
+          />
+        </label>
+      </div>
+
+      @if (fotos().length) {
+        <ul class="fotos" aria-label="Fotos del producto">
+          @for (f of fotos(); track f.key; let i = $index, first = $first, last = $last) {
+            <li class="foto">
+              <img [src]="f.url" [alt]="'Foto ' + (i + 1)" />
+              @if (first) {
+                <span class="principal">Principal</span>
+              }
+              <button type="button" class="fb foto-del" [attr.aria-label]="'Borrar foto ' + (i + 1)" (click)="quitarFoto(i)">
+                <ad-icon name="basura" />
+              </button>
+              <div class="foto-mov">
+                <button
+                  type="button"
+                  class="fb"
+                  [disabled]="first"
+                  [attr.aria-label]="'Mover foto ' + (i + 1) + ' a la izquierda'"
+                  (click)="moverFoto(i, -1)"
+                >
+                  <ad-icon name="izq" />
+                </button>
+                <button
+                  type="button"
+                  class="fb"
+                  [disabled]="last"
+                  [attr.aria-label]="'Mover foto ' + (i + 1) + ' a la derecha'"
+                  (click)="moverFoto(i, 1)"
+                >
+                  <ad-icon name="der" />
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </fieldset>
+
+    <!-- Ficha técnica -->
+    <fieldset class="fsec" style="border: 0; margin: 0; min-width: 0" formGroupName="ficha">
+      <h3>Ficha técnica <span class="h3-hint">Se muestra cuando tocan el producto en la web</span></h3>
+      @for (c of camposFicha(); track c.key) {
+        <div class="fl" [class.full]="c.full">
+          <label [for]="uid + '-' + c.key">{{ c.label }}</label>
+          <input [id]="uid + '-' + c.key" class="inp" [formControlName]="c.key" [placeholder]="c.placeholder" autocomplete="off" />
+        </div>
+      }
+      @if (presentacionEnFicha()) {
+        <div class="fl">
+          <label [for]="uid + '-pres2'">Presentación</label>
+          <input
+            [id]="uid + '-pres2'"
+            class="inp"
+            [formControl]="form.controls.presentacion"
+            placeholder="Ej.: 100 ml"
+            autocomplete="off"
+          />
+        </div>
+      }
+      @if (!camposFicha().length && !presentacionEnFicha()) {
+        <p class="note full" style="margin: 0">Esta categoría no lleva ficha técnica.</p>
+      }
+    </fieldset>
+
+    <!-- Costo y stock -->
+    <fieldset class="fsec" style="border: 0; margin: 0; min-width: 0">
+      <h3>Costo y stock</h3>
+      <div class="fl">
+        <label [for]="uid + '-costo'">Costo (US$)</label>
+        <div class="affix">
+          <span class="pre">US$</span>
+          <input
+            [id]="uid + '-costo'"
+            class="inp hasPre wide num"
+            formControlName="costo_usd"
+            inputmode="decimal"
+            placeholder="0,00"
+            autocomplete="off"
+            [class.err]="error('costo_usd')"
+            [attr.aria-invalid]="!!error('costo_usd')"
+          />
+        </div>
+        @if (error('costo_usd'); as e) {
+          <span class="errmsg">{{ e }}</span>
+        }
+      </div>
+      @if (!editando()) {
+        <div class="fl">
+          <label [for]="uid + '-stock'">Stock inicial</label>
+          <input
+            [id]="uid + '-stock'"
+            class="inp num"
+            formControlName="stock_inicial"
+            inputmode="numeric"
+            placeholder="0"
+            autocomplete="off"
+            [class.err]="error('stock_inicial')"
+            [attr.aria-invalid]="!!error('stock_inicial')"
+          />
+          @if (error('stock_inicial'); as e) {
+            <span class="errmsg">{{ e }}</span>
+          }
+        </div>
+      } @else {
+        <div class="fl">
+          <span class="lbl">Stock actual</span>
+          <span class="inp num" style="display: flex; align-items: center; background: #fbf9f6">
+            {{ producto()?.stock }} u.
+          </span>
+        </div>
+      }
+      <label class="tg full">
+        <input type="checkbox" role="switch" formControlName="visible_en_web" />
+        Mostrar en la web (sin precio, con botón de consulta)
+      </label>
+    </fieldset>
+
+    <div class="factions">
+      <button type="button" class="btn b-line" (click)="limpiar()" [disabled]="guardando()">
+        {{ editando() ? 'Descartar cambios' : 'Limpiar' }}
+      </button>
+      <button type="submit" class="btn b-or" [disabled]="guardando() || procesandoFotos()">
+        {{ guardando() ? 'Guardando…' : editando() ? 'Guardar cambios' : 'Guardar producto' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Vista previa -->
+  <aside class="prev" aria-label="Vista previa">
+    <div class="pcard">
+      <div class="ph-img">
+        @if (vista().foto; as foto) {
+          <img [src]="foto" alt="" />
+        } @else {
+          <i aria-hidden="true"></i>
+        }
+      </div>
+      <p class="br">{{ vista().marca }}</p>
+      <h4>{{ vista().nombre }}</h4>
+      @if (vista().tag) {
+        <span class="tg2">{{ vista().tag }}{{ vista().presentacion ? ' · ' + vista().presentacion : '' }}</span>
+      }
+      <div class="ft">
+        <span>{{ vista().estado }}</span>
+        <span class="cta" aria-hidden="true">Consultar</span>
+      </div>
+      @if (!vista().visible) {
+        <p class="oculto">Oculto: no se va a ver en la web.</p>
+      }
+    </div>
+
+    <div class="panel">
+      <div class="ph">
+        <div>
+          <h2>Precios con la configuración actual</h2>
+          <p class="num">Dólar {{ fmt.ars(store.config().dolar_blue_venta) }}</p>
+        </div>
+      </div>
+      @if (vista().precios; as pr) {
+        <ul class="plist num">
+          <li><span>Con pasador</span><b>{{ fmt.usd(pr.base_usd) }}</b></li>
+          <li><span>Mayorista ext.</span><b>{{ fmt.usd(pr.mayorista_ext_usd) }}</b></li>
+          <li><span>Mayorista</span><b>{{ fmt.usd(pr.mayorista_usd) }}</b></li>
+          <li><span>Minorista</span><b>{{ fmt.usd(pr.minorista_usd) }}</b></li>
+          <li class="hl"><span>Minorista en pesos</span><b>{{ fmt.ars(pr.minorista_ars) }}</b></li>
+        </ul>
+      } @else {
+        <p class="note" style="padding: 16px 18px; margin: 0">Cargá el costo para ver los precios.</p>
+      }
+    </div>
+  </aside>
+</form>

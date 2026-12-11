@@ -290,3 +290,80 @@
     }
   }
 }
+
+/* ============ Skeletons de carga (misma forma que la tarjeta) ============ */
+.sk-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 8px 8px 14px;
+  background: var(--white);
+  border: 1px solid #eae3d9;
+  border-radius: 16px;
+}
+
+.sk-ph,
+.sk-line,
+.sk-pill {
+  display: block;
+  border-radius: 11px;
+  background: linear-gradient(90deg, #f1ebe3 0%, #f8f4ef 50%, #f1ebe3 100%) 0 0 / 200% 100%;
+  animation: sk-shine 1.3s linear infinite;
+}
+
+.sk-ph {
+  aspect-ratio: 1 / 1;
+}
+
+.sk-line {
+  height: 12px;
+  margin: 0 8px;
+  border-radius: 6px;
+}
+
+.sk-brand {
+  width: 40%;
+  margin-top: 4px;
+}
+
+.sk-name {
+  width: 75%;
+  height: 16px;
+}
+
+.sk-ft {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 8px 0;
+}
+
+.sk-pill {
+  width: 46%;
+  height: 26px;
+  border-radius: 999px;
+}
+
+.sk-btn {
+  width: 34%;
+}
+
+.err-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@keyframes sk-shine {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@include bp.reduced {
+  .sk-ph,
+  .sk-line,
+  .sk-pill {
+    animation: none;
+  }
+}

@@ -10,7 +10,10 @@ export interface Product {
   genero?: Genero;
   /** Subtipo libre: 'Body splash', 'Crema corporal', 'Kit', etc. */
   tipo?: string;
-  stock: number;
+  /** Stock exacto: solo existe en el catálogo local. Supabase nunca lo expone al público. */
+  stock?: number;
+  /** Estado público del stock (viene de la vista catalogo_publico). */
+  estado?: StockEstado;
   /** Ruta o URL de la foto. Sin foto se dibuja una silueta CSS. */
   foto?: string;
   descripcion?: string;
@@ -28,6 +31,11 @@ export function stockEstado(stock: number): StockEstado {
   if (stock > 2) return 'disponible';
   if (stock > 0) return 'ultimas';
   return 'pedido';
+}
+
+/** Estado de stock de un producto, venga del JSON local (stock) o de Supabase (estado). */
+export function estadoDe(p: Product): StockEstado {
+  return p.estado ?? stockEstado(p.stock ?? 0);
 }
 
 export const STOCK_LABEL: Record<StockEstado, string> = {

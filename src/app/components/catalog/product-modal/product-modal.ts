@@ -17,7 +17,7 @@ import {
   GENERO_LABEL,
   Product,
   STOCK_LABEL,
-  stockEstado,
+  estadoDe,
 } from '../../../core/models/product.model';
 import { ScrollLockService } from '../../../core/services/scroll-lock.service';
 import { WhatsappService } from '../../../core/services/whatsapp.service';
@@ -61,7 +61,7 @@ export class ProductModal {
 
   protected readonly closing = signal(false);
 
-  protected readonly estado = computed(() => stockEstado(this.product().stock));
+  protected readonly estado = computed(() => estadoDe(this.product()));
   protected readonly estadoLabel = computed(() => STOCK_LABEL[this.estado()]);
   protected readonly waLink = computed(() => this.wa.productoInfo(this.product()));
   protected readonly descripcion = computed(

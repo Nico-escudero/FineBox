@@ -19,6 +19,8 @@ export class Catalog {
   private readonly wa = inject(WhatsappService);
 
   protected readonly chips = CHIPS;
+  protected readonly skeletons = [1, 2, 3, 4, 5, 6, 7, 8];
+  protected readonly waGeneral = this.wa.general();
   protected readonly generos: { id: FiltroGenero; label: string }[] = [
     { id: 'todos', label: 'Todos' },
     { id: 'femenino', label: 'Femenino' },

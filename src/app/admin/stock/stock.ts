@@ -1,0 +1,91 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import {
+  AdminStore,
+  ESTADO_LABEL,
+  ProductoAdmin,
+  estadoStock,
+  nombreCompleto,
+} from '../shared/admin-store.service';
+import { normalizar } from '../shared/csv';
+import { Icon } from '../shared/icon';
+import { ProductDrawer } from './product-drawer';
+
+type Filtro = 'todos' | 'ultimas' | 'sin-stock';
+
+@Component({
+  selector: 'ad-stock',
+  imports: [Icon, ProductDrawer],
+  templateUrl: './stock.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Stock {
+  protected readonly store = inject(AdminStore);
+  private readonly router = inject(Router);
+
+  /** ?filtro=sin-stock | ultimas (desde el Resumen). */
+  readonly filtro = input<string>();
+
+  protected readonly query = signal('');
+  protected readonly categoria = signal<number | 0>(0);
+  protected readonly seg = signal<Filtro>('todos');
+  protected readonly editandoId = signal<string | null>(null);
+  protected readonly estadoLabel = ESTADO_LABEL;
+  protected readonly estado = estadoStock;
+  protected readonly nombre = nombreCompleto;
+
+  protected readonly segmentos: { id: Filtro; label: string }[] = [
+    { id: 'todos', label: 'Todos' },
+    { id: 'ultimas', label: 'Últimas unidades' },
+    { id: 'sin-stock', label: 'Sin stock' },
+  ];
+
+  protected readonly filtrados = computed(() => {
+    const q = normalizar(this.query());
+    const cat = this.categoria();
+    const seg = this.seg();
+    return this.store
+      .productos()
+      .filter((p) => !cat || p.categoria_id === cat)
+      .filter((p) => (seg === 'ultimas' ? p.stock > 0 && p.stock <= 2 : seg === 'sin-stock' ? p.stock === 0 : true))
+      .filter((p) => !q || normalizar(`${p.marca ?? ''} ${p.nombre} ${this.store.categoriaNombre(p.categoria_id)}`).includes(q));
+  });
+
+  protected readonly editando = computed(() => {
+    const id = this.editandoId();
+    return id ? (this.store.productos().find((p) => p.id === id) ?? null) : null;
+  });
+
+  constructor() {
+    effect(() => {
+      const f = this.filtro();
+      if (f === 'sin-stock' || f === 'ultimas') this.seg.set(f);
+    });
+  }
+
+  protected setSeg(f: Filtro): void {
+    this.seg.set(f);
+    // La URL refleja el filtro, así "Ver lo que falta" y volver atrás funcionan.
+    void this.router.navigate([], { queryParams: { filtro: f === 'todos' ? null : f }, replaceUrl: true });
+  }
+
+  protected onQuery(e: Event): void {
+    this.query.set((e.target as HTMLInputElement).value);
+  }
+
+  protected onCategoria(e: Event): void {
+    this.categoria.set(Number((e.target as HTMLSelectElement).value));
+  }
+
+  protected mover(p: ProductoAdmin, delta: 1 | -1): void {
+    void this.store.moverStock(p.id, delta, 'ajuste');
+  }
+
+  protected onVisible(p: ProductoAdmin, e: Event): void {
+    void this.store.setVisible(p.id, (e.target as HTMLInputElement).checked);
+  }
+
+  protected abrir(p: ProductoAdmin): void {
+    this.editandoId.set(p.id);
+  }
+}

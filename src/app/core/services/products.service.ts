@@ -29,7 +29,9 @@ export class ProductsService {
       this.loaded = true;
     } catch (e) {
       console.error(e);
-      this._error.set('No pudimos cargar el catálogo.');
+      this._error.set(
+        'No pudimos cargar el catálogo. Escribinos por WhatsApp y te pasamos lo que hay.',
+      );
     } finally {
       this._loading.set(false);
     }

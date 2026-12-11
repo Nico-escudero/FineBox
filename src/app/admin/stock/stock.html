@@ -1,0 +1,100 @@
+<section class="panel" aria-label="Stock de productos">
+  <div class="tb">
+    <label class="srch">
+      <ad-icon name="buscar" />
+      <span class="sr">Buscar producto</span>
+      <input type="search" placeholder="Buscá por nombre, marca o categoría" autocomplete="off" [value]="query()" (input)="onQuery($event)" />
+    </label>
+    <label>
+      <span class="sr">Categoría</span>
+      <select class="sel" (change)="onCategoria($event)">
+        <option value="0" [selected]="categoria() === 0">Todas las categorías</option>
+        @for (c of store.categorias(); track c.id) {
+          <option [value]="c.id" [selected]="categoria() === c.id">{{ c.nombre }}</option>
+        }
+      </select>
+    </label>
+    <div class="seg" role="group" aria-label="Filtrar por stock">
+      @for (s of segmentos; track s.id) {
+        <button type="button" [class.on]="seg() === s.id" [attr.aria-pressed]="seg() === s.id" (click)="setSeg(s.id)">
+          {{ s.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="tw">
+    <table class="st-tbl">
+      <thead>
+        <tr>
+          <th scope="col">Producto</th>
+          <th scope="col">Categoría</th>
+          <th scope="col">Stock</th>
+          <th scope="col">Estado</th>
+          <th scope="col">En la web</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (store.loading() && !store.productos().length) {
+          @for (i of [1, 2, 3, 4, 5]; track i) {
+            <tr aria-hidden="true">
+              <td class="pn"><span class="sk" style="width: 70%"></span></td>
+              <td class="cat"><span class="sk" style="width: 80px"></span></td>
+              <td><span class="sk" style="width: 120px; height: 36px"></span></td>
+              <td><span class="sk" style="width: 90px; height: 24px; border-radius: 999px"></span></td>
+              <td><span class="sk" style="width: 80px"></span></td>
+            </tr>
+          }
+        } @else {
+          @for (p of filtrados(); track p.id) {
+            <tr>
+              <td class="pn">
+                <button type="button" class="pn-btn" (click)="abrir(p)" [attr.aria-label]="'Editar ' + nombre(p)">
+                  {{ nombre(p) }}
+                </button>
+              </td>
+              <td class="cat">{{ store.categoriaNombre(p.categoria_id) }}</td>
+              <td>
+                <div class="step">
+                  <button type="button" [disabled]="p.stock === 0" (click)="mover(p, -1)" [attr.aria-label]="'Restar 1 a ' + nombre(p)">−</button>
+                  <span class="num" aria-live="polite" [attr.aria-label]="p.stock + ' unidades'">{{ p.stock }}</span>
+                  <button type="button" (click)="mover(p, 1)" [attr.aria-label]="'Sumar 1 a ' + nombre(p)">+</button>
+                </div>
+              </td>
+              <td>
+                <span class="chip" [class]="'chip c-' + estado(p.stock)">{{ estadoLabel[estado(p.stock)] }}</span>
+              </td>
+              <td>
+                <label class="tg">
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    [checked]="p.visible_en_web"
+                    (change)="onVisible(p, $event)"
+                    [attr.aria-label]="'Mostrar ' + nombre(p) + ' en la web'"
+                  />
+                  {{ p.visible_en_web ? 'Visible' : 'Oculto' }}
+                </label>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="emptyrow" style="grid-column: 1 / -1">
+                {{ query() ? 'No encontramos “' + query() + '”.' : 'No hay productos con este filtro.' }}
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tfoot">
+    <span class="num">{{ filtrados().length }} de {{ store.productos().length }} productos</span>
+    <span>Los cambios se guardan solos y se reflejan en la web</span>
+  </div>
+</section>
+
+@if (editando(); as p) {
+  <ad-product-drawer [producto]="p" (cerrar)="editandoId.set(null)" />
+}

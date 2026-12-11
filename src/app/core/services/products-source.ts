@@ -5,7 +5,7 @@ import { Product } from '../models/product.model';
  *
  * Implementaciones:
  *  - LocalProductsSource: JSON local (products.ts).
- *  - (futuro) SupabaseProductsSource: lee la vista `catalogo_publico`
+ *  - SupabaseProductsSource (en uso): lee la vista `catalogo_publico`
  *    y mapea cada fila a Product. Se registra en app.config.ts.
  */
 export abstract class ProductsSource {

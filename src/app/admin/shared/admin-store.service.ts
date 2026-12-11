@@ -1,0 +1,334 @@
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { SupabaseService, mensajeError } from '../../core/supabase/supabase.service';
+import { Json, Tables } from '../../core/supabase.types';
+import { ConfigPrecios } from './precios';
+import { ToastService } from './toast.service';
+
+export type Categoria = Tables<'categorias'>;
+export type Motivo = 'venta' | 'reposicion' | 'ajuste' | 'carga_inicial';
+
+export interface FotoAdmin {
+  id: string;
+  path: string;
+  orden: number;
+  alt: string | null;
+}
+
+export interface ProductoAdmin {
+  id: string;
+  categoria_id: number;
+  marca: string | null;
+  nombre: string;
+  genero: string | null;
+  tipo: string | null;
+  presentacion: string | null;
+  descripcion: string | null;
+  ficha_tecnica: Record<string, string>;
+  stock: number;
+  visible_en_web: boolean;
+  destacado: boolean;
+  costo_usd: number;
+  pasador_pct: number;
+  fotos: FotoAdmin[];
+}
+
+/** Campos editables de un producto (tabla productos). */
+export interface DatosProducto {
+  categoria_id: number;
+  marca: string | null;
+  nombre: string;
+  genero: string | null;
+  tipo: string | null;
+  presentacion: string | null;
+  descripcion: string | null;
+  ficha_tecnica: Record<string, string>;
+  visible_en_web: boolean;
+}
+
+export type EstadoStock = 'ok' | 'low' | 'out';
+
+export function estadoStock(stock: number): EstadoStock {
+  if (stock > 2) return 'ok';
+  if (stock > 0) return 'low';
+  return 'out';
+}
+
+export const ESTADO_LABEL: Record<EstadoStock, string> = {
+  ok: 'Disponible',
+  low: 'Últimas unidades',
+  out: 'Sin stock',
+};
+
+export function nombreCompleto(p: { marca: string | null; nombre: string }): string {
+  return p.marca ? `${p.marca} ${p.nombre}` : p.nombre;
+}
+
+const SELECT_PRODUCTO =
+  'id, categoria_id, marca, nombre, genero, tipo, presentacion, descripcion, ficha_tecnica, stock, visible_en_web, destacado, producto_costos(costo_usd, pasador_pct), producto_fotos(id, path, orden, alt)';
+
+type FilaProducto = {
+  id: string;
+  categoria_id: number;
+  marca: string | null;
+  nombre: string;
+  genero: string | null;
+  tipo: string | null;
+  presentacion: string | null;
+  descripcion: string | null;
+  ficha_tecnica: Json;
+  stock: number;
+  visible_en_web: boolean;
+  destacado: boolean;
+  producto_costos: { costo_usd: number; pasador_pct: number } | null;
+  producto_fotos: FotoAdmin[];
+};
+
+function mapProducto(r: FilaProducto): ProductoAdmin {
+  const ficha: Record<string, string> = {};
+  if (r.ficha_tecnica && typeof r.ficha_tecnica === 'object' && !Array.isArray(r.ficha_tecnica)) {
+    for (const [k, v] of Object.entries(r.ficha_tecnica)) if (typeof v === 'string') ficha[k] = v;
+  }
+  return {
+    id: r.id,
+    categoria_id: r.categoria_id,
+    marca: r.marca,
+    nombre: r.nombre,
+    genero: r.genero,
+    tipo: r.tipo,
+    presentacion: r.presentacion,
+    descripcion: r.descripcion,
+    ficha_tecnica: ficha,
+    stock: r.stock,
+    visible_en_web: r.visible_en_web,
+    destacado: r.destacado,
+    costo_usd: Number(r.producto_costos?.costo_usd ?? 0),
+    pasador_pct: Number(r.producto_costos?.pasador_pct ?? 15),
+    fotos: [...(r.producto_fotos ?? [])].sort((a, b) => a.orden - b.orden),
+  };
+}
+
+function ordenar(l: ProductoAdmin[]): ProductoAdmin[] {
+  return l.sort((a, b) => nombreCompleto(a).localeCompare(nombreCompleto(b), 'es'));
+}
+
+const CONFIG_DEFAULT: ConfigPrecios = {
+  dolar_blue_venta: 1670,
+  pasador_pct: 15,
+  margen_mayorista_ext_pct: 10,
+  margen_mayorista_pct: 25,
+  margen_minorista_pct: 50,
+};
+
+/**
+ * Estado del panel en signals: categorías, productos (con costo y fotos) y
+ * configuración de precios. Todas las escrituras pasan por acá.
+ */
+@Injectable({ providedIn: 'root' })
+export class AdminStore {
+  private readonly sb = inject(SupabaseService);
+  private readonly toast = inject(ToastService);
+
+  readonly categorias = signal<Categoria[]>([]);
+  readonly productos = signal<ProductoAdmin[]>([]);
+  readonly config = signal<ConfigPrecios>(CONFIG_DEFAULT);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
+  private loaded = false;
+
+  readonly categoriaPorId = computed(() => new Map(this.categorias().map((c) => [c.id, c])));
+  readonly sinStock = computed(() => this.productos().filter((p) => p.stock === 0));
+  readonly sinCosto = computed(() => this.productos().filter((p) => p.costo_usd === 0));
+
+  get db() {
+    return this.sb.client;
+  }
+
+  fotoUrl(path: string): string {
+    return this.sb.fotoUrl(path);
+  }
+
+  categoriaNombre(id: number): string {
+    return this.categoriaPorId().get(id)?.nombre ?? '—';
+  }
+
+  categoriaSlug(id: number): string {
+    return this.categoriaPorId().get(id)?.slug ?? '';
+  }
+
+  async load(force = false): Promise<void> {
+    if (this.loaded && !force) return;
+    this.loading.set(true);
+    this.error.set(null);
+    try {
+      const [cats, prods, cfg] = await Promise.all([
+        this.db.from('categorias').select('*').order('orden'),
+        this.db.from('productos').select(SELECT_PRODUCTO).order('nombre'),
+        this.db.from('configuracion_precios').select('*').maybeSingle(),
+      ]);
+      if (cats.error) throw cats.error;
+      if (prods.error) throw prods.error;
+      if (cfg.error) throw cfg.error;
+      this.categorias.set(cats.data);
+      this.productos.set(ordenar((prods.data as unknown as FilaProducto[]).map(mapProducto)));
+      if (cfg.data) {
+        this.config.set({
+          dolar_blue_venta: Number(cfg.data.dolar_blue_venta),
+          pasador_pct: Number(cfg.data.pasador_pct),
+          margen_mayorista_ext_pct: Number(cfg.data.margen_mayorista_ext_pct),
+          margen_mayorista_pct: Number(cfg.data.margen_mayorista_pct),
+          margen_minorista_pct: Number(cfg.data.margen_minorista_pct),
+        });
+      }
+      this.loaded = true;
+    } catch (e) {
+      console.error(e);
+      this.error.set(mensajeError(e, 'No pudimos cargar los datos del panel.'));
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  async recargarProducto(id: string): Promise<ProductoAdmin | null> {
+    const { data, error } = await this.db.from('productos').select(SELECT_PRODUCTO).eq('id', id).maybeSingle();
+    if (error || !data) return null;
+    const p = mapProducto(data as unknown as FilaProducto);
+    this.productos.update((l) => {
+      const i = l.findIndex((x) => x.id === id);
+      if (i === -1) return ordenar([...l, p]);
+      const copia = [...l];
+      copia[i] = p;
+      return copia;
+    });
+    return p;
+  }
+
+  private patch(id: string, cambios: Partial<ProductoAdmin>): void {
+    this.productos.update((l) => l.map((p) => (p.id === id ? { ...p, ...cambios } : p)));
+  }
+
+  // ── Stock ──────────────────────────────────────────────────
+
+  /**
+   * Inserta un movimiento (el trigger actualiza productos.stock).
+   * Optimista: si falla, revierte y avisa.
+   */
+  async moverStock(id: string, cantidad: number, motivo: Motivo, nota?: string | null): Promise<boolean> {
+    const p = this.productos().find((x) => x.id === id);
+    if (!p || cantidad === 0) return false;
+    const antes = p.stock;
+    if (antes + cantidad < 0) {
+      this.toast.error(`No alcanza el stock de “${p.nombre}”: hay ${antes}.`);
+      return false;
+    }
+    this.patch(id, { stock: antes + cantidad });
+    const { error } = await this.db
+      .from('movimientos_stock')
+      .insert({ producto_id: id, cantidad, motivo, nota: nota?.trim() || null });
+    if (error) {
+      this.patch(id, { stock: antes });
+      this.toast.error(mensajeError(error, 'No se pudo guardar el stock.'));
+      return false;
+    }
+    return true;
+  }
+
+  async setVisible(id: string, visible: boolean): Promise<void> {
+    const p = this.productos().find((x) => x.id === id);
+    if (!p) return;
+    this.patch(id, { visible_en_web: visible });
+    const { error } = await this.db.from('productos').update({ visible_en_web: visible }).eq('id', id);
+    if (error) {
+      this.patch(id, { visible_en_web: !visible });
+      this.toast.error(mensajeError(error, 'No se pudo cambiar la visibilidad.'));
+    } else {
+      this.toast.ok(visible ? `“${p.nombre}” ya se ve en la web` : `“${p.nombre}” quedó oculto en la web`);
+    }
+  }
+
+  // ── Precios ────────────────────────────────────────────────
+
+  async setCosto(id: string, costo: number): Promise<boolean> {
+    const p = this.productos().find((x) => x.id === id);
+    if (!p) return false;
+    const antes = p.costo_usd;
+    this.patch(id, { costo_usd: costo });
+    const { error } = await this.db.from('producto_costos').update({ costo_usd: costo }).eq('producto_id', id);
+    if (error) {
+      this.patch(id, { costo_usd: antes });
+      this.toast.error(mensajeError(error, 'No se pudo guardar el costo.'));
+      return false;
+    }
+    this.toast.ok(`Costo de “${p.nombre}” guardado`);
+    return true;
+  }
+
+  async saveConfig(cambios: Partial<ConfigPrecios>): Promise<boolean> {
+    const antes = this.config();
+    this.config.set({ ...antes, ...cambios });
+    const { pasador_pct, ...resto } = cambios;
+    try {
+      if (Object.keys(resto).length) {
+        const { error } = await this.db.from('configuracion_precios').update(resto).eq('id', true);
+        if (error) throw error;
+      }
+      if (pasador_pct !== undefined && pasador_pct !== antes.pasador_pct) {
+        const { error } = await this.db.rpc('aplicar_pasador_global', { p_pasador: pasador_pct });
+        if (error) throw error;
+        this.productos.update((l) => l.map((p) => ({ ...p, pasador_pct })));
+      }
+      this.toast.ok('Configuración de precios guardada');
+      return true;
+    } catch (e) {
+      this.config.set(antes);
+      this.toast.error(mensajeError(e, 'No se pudo guardar la configuración.'));
+      return false;
+    }
+  }
+
+  // ── Productos ──────────────────────────────────────────────
+
+  /** Inserta producto, costo y stock inicial. Devuelve el id. */
+  async crearProducto(datos: DatosProducto, costo: number, stockInicial: number): Promise<string> {
+    const { data, error } = await this.db.from('productos').insert(datos).select('id').single();
+    if (error) throw error;
+    const id = data.id;
+    // El trigger ya creó la fila de costos con el pasador vigente.
+    if (costo > 0) {
+      const r = await this.db.from('producto_costos').update({ costo_usd: costo }).eq('producto_id', id);
+      if (r.error) throw r.error;
+    }
+    if (stockInicial > 0) {
+      const r = await this.db
+        .from('movimientos_stock')
+        .insert({ producto_id: id, cantidad: stockInicial, motivo: 'carga_inicial' });
+      if (r.error) throw r.error;
+    }
+    return id;
+  }
+
+  async actualizarProducto(id: string, datos: DatosProducto, costo: number): Promise<void> {
+    const { error } = await this.db.from('productos').update(datos).eq('id', id);
+    if (error) throw error;
+    const p = this.productos().find((x) => x.id === id);
+    if (!p || p.costo_usd !== costo) {
+      const r = await this.db.from('producto_costos').update({ costo_usd: costo }).eq('producto_id', id);
+      if (r.error) throw r.error;
+    }
+  }
+
+  async eliminarProducto(id: string): Promise<boolean> {
+    const p = this.productos().find((x) => x.id === id);
+    const { error } = await this.db.from('productos').delete().eq('id', id);
+    if (error) {
+      this.toast.error(mensajeError(error, 'No se pudo eliminar el producto.'));
+      return false;
+    }
+    // Las filas de fotos se borran en cascada; los archivos, a mano.
+    if (p?.fotos.length) {
+      await this.db.storage.from('productos').remove(p.fotos.map((f) => f.path));
+    }
+    this.productos.update((l) => l.filter((x) => x.id !== id));
+    this.toast.ok(`“${p?.nombre ?? 'Producto'}” eliminado`);
+    return true;
+  }
+}

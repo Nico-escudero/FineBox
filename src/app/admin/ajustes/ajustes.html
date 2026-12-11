@@ -1,0 +1,141 @@
+<section class="panel" aria-labelledby="imp-tit">
+  <div class="ph">
+    <div>
+      <h2 id="imp-tit">Importar desde la planilla</h2>
+      <p>Subí el CSV de la hoja LISTA DE PRECIOS. Antes de guardar vas a ver qué entra.</p>
+    </div>
+  </div>
+
+  @if (!filas().length) {
+    <div class="fsec">
+      @if (ultimaImportacion(); as fecha) {
+        <p class="note full" style="margin: 0">
+          Ya importaste la planilla el {{ fecha }}. Si importás de nuevo, los productos que ya existen se
+          actualizan (no se duplican).
+        </p>
+      }
+      <div class="drop">
+        <span class="thumb"><ad-icon name="import" /></span>
+        <div>
+          <b>Archivo CSV de Google Sheets</b>
+          <span>En la hoja: Archivo › Descargar › Valores separados por comas (.csv).</span>
+        </div>
+        <label class="btn b-ink">
+          Elegir archivo
+          <input type="file" class="sr" accept=".csv,text/csv,.tsv,.txt" (change)="onArchivo($event)" />
+        </label>
+      </div>
+      @if (error(); as e) {
+        <p class="errmsg full" role="alert" style="margin: 0; font-size: 14px">{{ e }}</p>
+      }
+      <p class="note full" style="margin: 0">
+        Se toman las columnas <b>Producto</b>, <b>Categoría</b>, <b>Stock</b> y <b>Precio de compra</b>. Los
+        productos se reconocen por nombre: si ya existe, se actualizan costo y stock (el stock como movimiento
+        de ajuste).
+      </p>
+    </div>
+  } @else {
+    <div class="imp-res">
+      <span class="chip c-ok num">{{ nuevos().length }} nuevos</span>
+      <span class="chip c-mut num">{{ existentes().length }} ya existen</span>
+      <span class="chip c-low num">{{ conCambios() }} con cambios</span>
+      @if (sinCategoria()) {
+        <span class="chip c-out num">{{ sinCategoria() }} sin categoría</span>
+      }
+    </div>
+
+    @if (sinCategoria()) {
+      <div class="tb">
+        <label class="fl" style="flex: 1 1 260px">
+          <span class="lbl" style="font-size: 12px; font-weight: 700; color: var(--mut)">
+            Categoría para los nuevos que no la tienen
+          </span>
+          <select class="sel" (change)="setCategoriaDefault($event)">
+            <option value="">Elegí una categoría</option>
+            @for (c of store.categorias(); track c.id) {
+              <option [value]="c.id">{{ c.nombre }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    }
+
+    <div class="tw">
+      <table class="imp-tbl">
+        <thead>
+          <tr>
+            <th scope="col">Producto</th>
+            <th scope="col">Categoría</th>
+            <th scope="col" class="r">Stock</th>
+            <th scope="col" class="r">Costo USD</th>
+            <th scope="col">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of filas(); track f.key) {
+            <tr>
+              <td class="pn">
+                {{ f.texto }}
+                @if (f.marca && !f.existente) {
+                  <div class="cat" style="font-weight: 500; font-size: 12px">Marca: {{ f.marca }}</div>
+                }
+              </td>
+              <td class="full-m">
+                @if (f.existente) {
+                  <span class="cat">{{ store.categoriaNombre(f.existente.categoria_id) }}</span>
+                } @else {
+                  <select
+                    class="sel imp-sel"
+                    [class.err]="!f.categoriaId"
+                    (change)="setCategoria(f, $event)"
+                    [attr.aria-label]="'Categoría de ' + f.texto"
+                  >
+                    <option value="" [selected]="!f.categoriaId">Elegí categoría</option>
+                    @for (c of store.categorias(); track c.id) {
+                      <option [value]="c.id" [selected]="f.categoriaId === c.id">{{ c.nombre }}</option>
+                    }
+                  </select>
+                }
+              </td>
+              <td class="r num" data-label="Stock">
+                @if (cambiaStock(f)) {
+                  <span class="cat">{{ f.existente!.stock }} →</span> <b>{{ f.stock }}</b>
+                } @else {
+                  {{ f.stock ?? '—' }}
+                }
+              </td>
+              <td class="r num" data-label="Costo USD">
+                @if (cambiaCosto(f)) {
+                  <span class="cat">{{ fmt.usdCorto(f.existente!.costo_usd) }} →</span> <b>{{ fmt.usdCorto(f.costo!) }}</b>
+                } @else {
+                  {{ f.costo === null ? '—' : fmt.usdCorto(f.costo) }}
+                }
+              </td>
+              <td>
+                @if (!f.existente) {
+                  <span class="chip c-ok">Nuevo</span>
+                } @else if (cambiaStock(f) || cambiaCosto(f)) {
+                  <span class="chip c-low">Se actualiza</span>
+                } @else {
+                  <span class="chip c-mut">Sin cambios</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="factions">
+      @if (importando()) {
+        <span class="note num" style="margin: 0 auto 0 0; align-self: center" aria-live="polite">
+          Importando… {{ progreso() }}%
+        </span>
+      }
+      <button type="button" class="btn b-line" (click)="descartar()" [disabled]="importando()">Cancelar</button>
+      <button type="button" class="btn b-or" (click)="confirmar()" [disabled]="importando() || sinCategoria() > 0">
+        {{ importando() ? 'Importando…' : 'Confirmar importación' }}
+      </button>
+    </div>
+  }
+</section>

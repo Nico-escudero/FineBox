@@ -60,7 +60,30 @@
       {{ plural(total()) }} en {{ f.categoriaLabel() }}
     </p>
 
-    @if (total() > 0) {
+    @if (productsService.loading()) {
+      <ul class="grid" aria-busy="true" aria-label="Cargando catálogo">
+        @for (s of skeletons; track s) {
+          <li class="sk-card" aria-hidden="true">
+            <span class="sk-ph"></span>
+            <span class="sk-line sk-brand"></span>
+            <span class="sk-line sk-name"></span>
+            <span class="sk-ft"><span class="sk-pill"></span><span class="sk-pill sk-btn"></span></span>
+          </li>
+        }
+      </ul>
+    } @else if (productsService.error(); as error) {
+      <div class="empty" role="alert">
+        <img src="img/mascota-whatsapp-plan-canje.webp" alt="" width="560" height="493" loading="lazy" />
+        <div>
+          <h3>{{ error }}</h3>
+          <p>Mientras lo solucionamos, consultanos directo: respondemos rápido.</p>
+          <div class="err-actions">
+            <a class="btn btn-or" [href]="waGeneral" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+            <button type="button" class="btn btn-ghost" (click)="productsService.load(true)">Reintentar</button>
+          </div>
+        </div>
+      </div>
+    } @else if (total() > 0) {
       <ul class="grid">
         @for (p of f.paginados(); track p.id) {
           <li><app-product-card [product]="p" (open)="openProduct(p, $event)" /></li>
@@ -74,7 +97,7 @@
           </button>
         </div>
       }
-    } @else if (!productsService.loading()) {
+    } @else {
       <div class="empty">
         <img src="img/mascota-tecnologia.webp" alt="Mascota de FineBox con tecnología" width="560" height="493" loading="lazy" />
         <div>

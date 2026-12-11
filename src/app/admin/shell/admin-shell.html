@@ -1,0 +1,103 @@
+<div class="ad">
+  <aside class="side" aria-label="Menú del panel">
+    <a class="logo" routerLink="/admin/resumen" aria-label="FineBox Tandil, panel admin">
+      <img class="logo-img" src="img/logo-finebox-blanco.png" alt="FineBox Tandil" width="140" height="58" />
+      <span class="tag">Admin</span>
+    </a>
+
+    <nav aria-label="Secciones" class="nav-list" style="display: contents">
+      @for (s of secciones; track s.path) {
+        <a class="nv" [routerLink]="s.path" routerLinkActive="on" ariaCurrentWhenActive="page">
+          <ad-icon [name]="s.icon" />
+          {{ s.label }}
+          @if (s.path === 'stock' && store.sinStock().length) {
+            <span class="badge num" [attr.aria-label]="store.sinStock().length + ' sin stock'">
+              {{ store.sinStock().length }}
+            </span>
+          }
+        </a>
+      }
+      <div class="nv-sep" role="separator"></div>
+      <a class="nv" routerLink="ajustes" routerLinkActive="on" ariaCurrentWhenActive="page">
+        <ad-icon name="ajustes" />
+        Ajustes
+      </a>
+    </nav>
+
+    <div class="side-ft">
+      <span class="av" aria-hidden="true">SF</span>
+      <div class="who">
+        <b>Sole Fraga</b>
+        <span>Dueña</span>
+      </div>
+      <button type="button" class="ico-btn" aria-label="Cerrar sesión" title="Cerrar sesión" (click)="salir()">
+        <ad-icon name="salir" />
+      </button>
+    </div>
+
+    <!-- Mobile: accesos que no entran en la barra inferior -->
+    <div class="side-mob">
+      <a class="ico-btn" routerLink="ajustes" aria-label="Ajustes" title="Ajustes">
+        <ad-icon name="ajustes" />
+      </a>
+      <button type="button" class="ico-btn" aria-label="Cerrar sesión" title="Cerrar sesión" (click)="salir()">
+        <ad-icon name="salir" />
+      </button>
+    </div>
+  </aside>
+
+  <main class="main" id="contenido">
+    <header class="top">
+      <div>
+        <h1>{{ titulo() }}</h1>
+        @if (bajada()) {
+          <p class="sub">{{ bajada() }}</p>
+        }
+      </div>
+      <div class="top-act">
+        <a class="usd num" routerLink="precios" title="Cambiar el dólar en Precios">
+          <i aria-hidden="true"></i>
+          Dólar blue {{ dolar() }}
+        </a>
+        <button type="button" class="btn b-line" (click)="exportar()">
+          <ad-icon name="export" />
+          Exportar a Sheets
+        </button>
+        <a class="btn b-ink" routerLink="cargar">
+          <ad-icon name="cargar" />
+          Cargar producto
+        </a>
+      </div>
+    </header>
+
+    @if (store.error(); as err) {
+      <div class="panel err-box" role="alert">
+        <p>{{ err }}</p>
+        <button type="button" class="btn b-line" (click)="store.load(true)">Reintentar</button>
+      </div>
+    }
+
+    <router-outlet />
+  </main>
+
+  <nav class="bnav" aria-label="Secciones">
+    @for (s of secciones; track s.path) {
+      <a class="bn" [routerLink]="s.path" routerLinkActive="on" ariaCurrentWhenActive="page">
+        <span class="bn-ico"><ad-icon [name]="s.icon" /></span>
+        {{ s.corto }}
+      </a>
+    }
+  </nav>
+
+  <div class="toasts" aria-live="polite" aria-atomic="false">
+    @for (t of toast.toasts(); track t.id) {
+      <div class="toast" [class.err]="t.tipo === 'error'" [attr.role]="t.tipo === 'error' ? 'alert' : 'status'">
+        <ad-icon [name]="t.tipo === 'error' ? 'alerta' : 'check'" />
+        <p>{{ t.texto }}</p>
+        <button type="button" class="ico-btn" aria-label="Cerrar aviso" (click)="toast.cerrar(t.id)">
+          <ad-icon name="cerrar" />
+        </button>
+      </div>
+    }
+  </div>
+</div>
