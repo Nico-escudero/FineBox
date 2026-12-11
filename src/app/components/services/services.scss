@@ -1,0 +1,149 @@
+@use 'bp';
+
+:host {
+  display: block;
+}
+
+.svc-sec {
+  padding-bottom: 16px;
+}
+
+.svc {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.svc-big {
+  position: relative;
+  min-height: 420px;
+  border-radius: 24px;
+  background: var(--sand);
+  border: 1px solid var(--line);
+  padding: 34px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  > img {
+    position: absolute;
+    right: -10px;
+    bottom: -12px;
+    width: 52%;
+    max-width: 300px;
+    height: auto;
+    filter: drop-shadow(0 12px 14px rgba(20, 12, 3, 0.16));
+    pointer-events: none;
+  }
+
+  .btn {
+    margin-top: auto;
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.svc-may {
+  background: #fff1df;
+}
+
+.svc-big h3,
+.svc-sm h3 {
+  font-family: 'Archivo', sans-serif;
+  font-stretch: 70%;
+  font-weight: 850;
+  text-transform: uppercase;
+  font-size: 44px;
+  line-height: 0.92;
+  margin: 0 0 14px;
+  max-width: 8em;
+}
+
+.svc-big p,
+.svc-sm p {
+  color: #4b433b;
+  margin: 0;
+  max-width: 22em;
+  position: relative;
+  z-index: 1;
+}
+
+.svc-big p {
+  max-width: 19em;
+}
+
+.svc-sm {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 20px;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  padding: 30px 34px;
+
+  h3 {
+    font-size: 34px;
+    max-width: none;
+  }
+
+  a {
+    color: var(--ort);
+    font-weight: 600;
+  }
+}
+
+.ico {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: #fff1df;
+  display: grid;
+  place-items: center;
+  color: var(--ort);
+
+  svg {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@include bp.tablet {
+  .svc-big > img {
+    width: 42%;
+  }
+}
+
+@include bp.mobile {
+  .svc-sec {
+    padding-bottom: 12px;
+  }
+  .svc {
+    grid-template-columns: 1fr;
+  }
+  .svc-big {
+    min-height: 0;
+    padding: 24px 24px 0;
+
+    h3 {
+      font-size: 38px;
+    }
+
+    /* Mascota debajo del contenido, alineada a la derecha */
+    > img {
+      position: static;
+      align-self: flex-end;
+      width: 58%;
+      max-width: 220px;
+      margin: 14px -14px -4px 0;
+    }
+
+    .btn {
+      margin-top: 18px;
+    }
+  }
+  .svc-sm {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 24px;
+  }
+}

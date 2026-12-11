@@ -1,0 +1,28 @@
+<article class="card">
+  <button
+    #trigger
+    type="button"
+    class="card-open"
+    aria-haspopup="dialog"
+    (click)="open.emit(trigger)"
+  >
+    <app-product-art class="ph" [product]="product()" />
+    <span class="cbody">
+      <span class="brand">{{ product().marca }}</span>
+      <span class="pname">{{ product().nombre }}</span>
+    </span>
+  </button>
+  <div class="cft">
+    <span class="stk" [class]="'stk-' + estado()"><i aria-hidden="true"></i>{{ estadoLabel() }}</span>
+    <a
+      class="btn-sm"
+      [href]="waLink()"
+      target="_blank"
+      rel="noopener"
+      [attr.aria-label]="'Consultar por WhatsApp: ' + product().marca + ' ' + product().nombre"
+    >
+      Consultar
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </a>
+  </div>
+</article>

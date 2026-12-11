@@ -1,0 +1,163 @@
+@use 'bp';
+
+:host {
+  display: contents;
+}
+
+.hdr {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+
+.hdr-in {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: 76px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.logo-img {
+  height: 54px;
+  width: auto;
+  display: block;
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+
+  a {
+    color: #4b433b;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 10px 14px;
+    border-radius: 999px;
+    transition:
+      color 200ms ease,
+      background-color 200ms ease;
+
+    &:hover {
+      color: var(--ink);
+      background: var(--sand2);
+    }
+  }
+}
+
+.menu-btn {
+  display: none;
+  margin-left: auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: 1.5px solid #cfc6ba;
+  background: transparent;
+  color: var(--ink);
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 160ms var(--ease);
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* Menú mobile: se despliega con opacity/transform (sin animar height). */
+.mnav {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 24px 24px;
+  background: var(--white);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 24px 40px -24px rgba(20, 12, 3, 0.35);
+  opacity: 0;
+  transform: translateY(-8px);
+  visibility: hidden;
+  transition:
+    opacity 200ms ease,
+    transform 260ms var(--ease),
+    visibility 0s linear 260ms;
+
+  &.open {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    transition:
+      opacity 200ms ease,
+      transform 260ms var(--ease);
+  }
+
+  a {
+    color: var(--ink);
+    text-decoration: none;
+    font-family: 'Archivo', sans-serif;
+    font-stretch: 70%;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 34px;
+    line-height: 1.1;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .btn {
+    color: var(--ink-btn);
+    margin-top: 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    text-transform: none;
+    border-bottom: 0;
+    padding: 0 22px;
+  }
+}
+
+@include bp.mobile {
+  .nav,
+  .hdr-cta {
+    display: none;
+  }
+  .menu-btn {
+    display: inline-flex;
+  }
+  .hdr-in {
+    height: 68px;
+  }
+  .logo-img {
+    height: 46px;
+  }
+  .mnav {
+    display: flex;
+  }
+}
+
+@include bp.reduced {
+  .mnav {
+    transform: none;
+  }
+}

@@ -1,0 +1,41 @@
+<footer class="ft">
+  <div class="wrap">
+    <div class="ft-top">
+      <div class="ft-col ft-brand">
+        <img class="ft-logo" src="img/logo-finebox-blanco.png" alt="FineBox Tandil" width="724" height="615" loading="lazy" />
+        <p class="ft-tag">
+          Artículos importados y originales, por menor y por mayor, desde Tandil para toda Argentina.
+        </p>
+      </div>
+
+      <nav class="ft-col" aria-labelledby="ft-seguinos">
+        <b id="ft-seguinos">Seguinos</b>
+        <a [href]="wa.instagramUrl" target="_blank" rel="noopener">Instagram {{ wa.instagramUser }}</a>
+        <a [href]="wa.general()" target="_blank" rel="noopener">WhatsApp</a>
+      </nav>
+
+      <div class="ft-col">
+        <b id="ft-contacto">Contacto</b>
+        <a [href]="wa.general()" target="_blank" rel="noopener">{{ wa.numeroVisible }}</a>
+        <a [href]="wa.mapsUrl" target="_blank" rel="noopener">{{ wa.direccion }}</a>
+        <span class="ft-note">Showroom con cita previa</span>
+      </div>
+
+      <nav class="ft-col" aria-labelledby="ft-comprar">
+        <b id="ft-comprar">Comprar</b>
+        <a href="#catalogo">Catálogo</a>
+        <a href="#plan-canje">Plan Canje</a>
+        <a [href]="wa.mayorista()" target="_blank" rel="noopener">Lista mayorista</a>
+      </nav>
+    </div>
+  </div>
+
+  <p class="giant" aria-hidden="true">FineBox</p>
+
+  <div class="wrap">
+    <div class="ft-bot">
+      <span>© 2026 FineBox Tandil</span>
+      <span>By &#64;sole_fraga</span>
+    </div>
+  </div>
+</footer>

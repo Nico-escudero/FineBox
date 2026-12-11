@@ -1,0 +1,19 @@
+@use 'bp';
+
+:host {
+  display: block;
+  line-height: 0;
+  /* Evita una línea de 1px entre la onda y la sección siguiente */
+  margin-bottom: -1px;
+  position: relative;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 76px;
+
+  @include bp.mobile {
+    height: 40px;
+  }
+}

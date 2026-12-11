@@ -1,0 +1,264 @@
+@use 'bp';
+
+/* ============ Tokens ============ */
+:root {
+  --white: #ffffff;
+  --sand: #f7f4ef;
+  --sand2: #efeae3;
+  --line: #e7e1d8;
+  --ink: #151210;
+  --ink-btn: #140c03;
+  --mut: #6b6259;
+  --or: #fa9a2e;
+  --or2: #ffb65c;
+  --ort: #a24f08;
+  --pk: #f4a7c3;
+  --pastel-ar: #f9e0d6;
+  --pastel-di: #f6e8cc;
+  --pastel-vs: #fadde8;
+  --pastel-te: #e6e0f6;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --hdr-h: 76px;
+
+  @include bp.mobile {
+    --hdr-h: 68px;
+  }
+}
+
+/* Contador del loader: entero animable por CSS, sin re-renders. */
+@property --n {
+  syntax: '<integer>';
+  initial-value: 0;
+  inherits: false;
+}
+
+/* ============ Base ============ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--hdr-h);
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--ink);
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+body.is-locked {
+  overflow: hidden;
+}
+
+img {
+  max-width: 100%;
+}
+
+a {
+  color: var(--ort);
+}
+a:hover {
+  color: #7a3b05;
+}
+
+::selection {
+  background: var(--or);
+  color: var(--ink-btn);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ort);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ============ Utilidades ============ */
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 40px;
+
+  @include bp.mobile {
+    padding: 0 20px;
+  }
+}
+
+.disp {
+  font-family: 'Archivo', sans-serif;
+  font-stretch: 70%;
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.9;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ============ Botones ============ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease),
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease;
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+}
+
+.btn-or {
+  background: var(--or);
+  color: var(--ink-btn);
+  &:hover {
+    background: var(--or2);
+    color: var(--ink-btn);
+  }
+}
+
+.btn-ghost {
+  border-color: #cfc6ba;
+  color: var(--ink);
+  background: transparent;
+  &:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+}
+
+.btn-ink {
+  background: var(--ink-btn);
+  color: var(--sand);
+  &:hover {
+    background: #2a1d10;
+    color: var(--sand);
+  }
+}
+
+/* ============ Secciones ============ */
+.sec {
+  padding: 112px 0;
+
+  @include bp.mobile {
+    padding: 72px 0;
+  }
+}
+
+.h2 {
+  font-size: clamp(48px, 5.6vw, 80px);
+
+  @include bp.mobile {
+    font-size: clamp(44px, 13vw, 64px);
+  }
+}
+
+.sec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+  margin-bottom: 44px;
+  flex-wrap: wrap;
+
+  p {
+    max-width: 30em;
+    color: var(--mut);
+    margin: 0;
+    font-size: 17px;
+  }
+
+  @include bp.mobile {
+    margin-bottom: 28px;
+  }
+}
+
+/* ============ Mascotas que asoman (directiva appPeek) ============ */
+.peek {
+  opacity: 0;
+  transform: translateY(45%) rotate(10deg);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 400ms ease,
+    transform 900ms var(--spring);
+
+  &.in {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fb-wave {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-7deg);
+  }
+  55% {
+    transform: rotate(6deg);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
+}
+
+/* Saludo al pasar el mouse por la tarjeta que contiene la mascota */
+@include bp.hover {
+  .wave-host:hover .peek.in {
+    animation: fb-wave 900ms ease-in-out;
+  }
+}
+
+@include bp.reduced {
+  html {
+    scroll-behavior: auto;
+  }
+  .peek {
+    transform: none;
+    transition: opacity 400ms ease;
+  }
+  .wave-host:hover .peek.in {
+    animation: none;
+  }
+}

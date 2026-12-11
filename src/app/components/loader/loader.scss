@@ -1,0 +1,265 @@
+@use 'bp';
+
+.ld {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  pointer-events: auto;
+
+  &.out {
+    pointer-events: none;
+  }
+}
+
+.ld-half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background: var(--or);
+  transition: transform 900ms cubic-bezier(0.77, 0, 0.175, 1) 120ms;
+}
+.ld-t {
+  top: 0;
+}
+.ld-b {
+  bottom: 0;
+}
+.ld.out .ld-t {
+  transform: translateY(-101%);
+}
+.ld.out .ld-b {
+  transform: translateY(101%);
+}
+
+.ld-ui {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity 260ms ease,
+    transform 360ms var(--ease),
+    filter 360ms ease;
+}
+.ld.out .ld-ui {
+  opacity: 0;
+  transform: scale(1.06);
+  filter: blur(6px);
+}
+
+.ld-logo {
+  position: absolute;
+  left: 50%;
+  top: 5%;
+  width: clamp(96px, 12vw, 150px);
+  height: auto;
+  transform: translateX(-50%);
+  animation: ldLogo 1100ms var(--spring) both;
+}
+
+.ld-count {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  font-family: 'Archivo', sans-serif;
+  font-stretch: 62%;
+  font-weight: 900;
+  font-size: clamp(190px, 40vw, 560px);
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+  counter-reset: n var(--n);
+  animation: ldCount 2300ms cubic-bezier(0.55, 0, 0.15, 1) 150ms forwards;
+
+  &::before {
+    content: counter(n);
+  }
+  &::after {
+    content: '%';
+    font-size: 0.28em;
+    vertical-align: 0.95em;
+    margin-left: 0.04em;
+  }
+}
+
+.ld-tape {
+  position: absolute;
+  left: -15%;
+  width: 130%;
+  display: flex;
+  overflow: hidden;
+  box-shadow: 0 18px 40px -18px rgba(20, 12, 3, 0.5);
+}
+
+.ld-tape1 {
+  top: 60%;
+  height: 96px;
+  background: var(--ink);
+  color: var(--sand);
+  transform: rotate(-6deg);
+  animation: ldTape1 800ms var(--ease) 250ms both;
+}
+
+.ld-tape2 {
+  top: 71%;
+  height: 58px;
+  background: var(--pk);
+  color: var(--ink);
+  transform: rotate(4deg);
+  animation: ldTape2 800ms var(--ease) 420ms both;
+}
+
+.ld-seq {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding-right: 26px;
+  animation: ldMarq 9s linear infinite;
+
+  img {
+    height: 80px;
+    width: auto;
+    flex: none;
+  }
+
+  span {
+    flex: none;
+    font-family: 'Archivo', sans-serif;
+    font-stretch: 66%;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: 44px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  b {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    background: var(--ink);
+    transform: rotate(45deg);
+  }
+}
+
+.ld-tape2 .ld-seq {
+  animation-direction: reverse;
+  animation-duration: 12s;
+
+  span {
+    font-size: 30px;
+  }
+}
+
+.ld-foot {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: 4%;
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  animation: ldFade 600ms ease 500ms both;
+}
+
+/* Cae girando y rebota */
+@keyframes ldLogo {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-160%) rotate(-200deg) scale(0.7);
+  }
+  55% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(8%) rotate(10deg) scale(1.04);
+  }
+  75% {
+    transform: translateX(-50%) translateY(-6%) rotate(-4deg) scale(0.98);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+@keyframes ldCount {
+  to {
+    --n: 100;
+  }
+}
+@keyframes ldTape1 {
+  from {
+    transform: translateX(60%) rotate(-6deg);
+  }
+}
+@keyframes ldTape2 {
+  from {
+    transform: translateX(-60%) rotate(4deg);
+  }
+}
+@keyframes ldMarq {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes ldFade {
+  from {
+    opacity: 0;
+  }
+}
+
+@include bp.mobile {
+  .ld-tape1 {
+    height: 72px;
+  }
+  .ld-tape2 {
+    height: 46px;
+  }
+  .ld-seq {
+    gap: 18px;
+    padding-right: 18px;
+    img {
+      height: 60px;
+    }
+    span {
+      font-size: 32px;
+    }
+  }
+  .ld-tape2 .ld-seq span {
+    font-size: 22px;
+  }
+  .ld-foot {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+  }
+}
+
+/* Sin cintas ni saltos: solo un fundido */
+@include bp.reduced {
+  .ld-tape {
+    display: none;
+  }
+  .ld-logo {
+    animation: ldFade 400ms ease both;
+  }
+  .ld-half {
+    transition: opacity 400ms ease;
+  }
+  .ld.out .ld-t,
+  .ld.out .ld-b {
+    transform: none;
+    opacity: 0;
+  }
+  .ld.out .ld-ui {
+    transform: none;
+    filter: none;
+  }
+}

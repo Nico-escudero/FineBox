@@ -1,0 +1,47 @@
+@if (!done()) {
+  <div class="ld" [class.out]="out()" role="status" aria-live="polite">
+    <span class="sr">Cargando FineBox Tandil</span>
+    <div class="ld-half ld-t" aria-hidden="true"></div>
+    <div class="ld-half ld-b" aria-hidden="true"></div>
+
+    <div class="ld-ui" aria-hidden="true">
+      <img
+        class="ld-logo"
+        src="img/logo-finebox-negro.png"
+        alt=""
+        width="724"
+        height="615"
+        fetchpriority="high"
+      />
+
+      <p class="ld-count"></p>
+
+      <div class="ld-tape ld-tape1">
+        @for (c of copias; track c) {
+          <div class="ld-seq">
+            @for (m of mascotas; track m; let i = $index) {
+              <img [src]="'img/' + m + '.webp'" alt="" width="560" height="500" loading="lazy" />
+              <span>{{ palabras[i] }}</span>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="ld-tape ld-tape2">
+        @for (c of copias; track c) {
+          <div class="ld-seq">
+            @for (t of cinta2; track t) {
+              <span>{{ t }}</span>
+              <b></b>
+            }
+          </div>
+        }
+      </div>
+
+      <p class="ld-foot">
+        <span>Importados originales</span>
+        <span>Tandil · Argentina</span>
+      </p>
+    </div>
+  </div>
+}

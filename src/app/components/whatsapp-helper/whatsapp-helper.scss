@@ -1,0 +1,127 @@
+@use 'bp';
+
+.helper {
+  position: fixed;
+  right: 22px;
+  bottom: 0;
+  z-index: 29;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  pointer-events: none;
+
+  &:focus-visible {
+    outline: none;
+
+    .help-masc {
+      outline: 2px solid var(--ort);
+      outline-offset: 2px;
+    }
+  }
+}
+
+/* Solo la mascota es zona táctil; el globito no tapa contenido cuando está oculto. */
+.helper.on .help-masc {
+  pointer-events: auto;
+}
+
+.help-masc {
+  position: relative;
+  display: block;
+  width: 122px;
+  height: 112px;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+  cursor: pointer;
+
+  img {
+    display: block;
+    width: 122px;
+    height: auto;
+    transform: translateY(100%);
+    transform-origin: 50% 100%;
+    transition: transform 750ms var(--spring);
+  }
+}
+
+.helper.on .help-masc img {
+  transform: translateY(14%);
+}
+
+.helper.on:active .help-masc img {
+  transform: translateY(18%) scale(0.96);
+  transition-duration: 160ms;
+}
+
+.help-bub {
+  display: block;
+  margin-bottom: 70px;
+  padding: 8px 13px;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--ink);
+  color: var(--sand);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 12px 24px -12px rgba(20, 12, 3, 0.5);
+  opacity: 0;
+  transform: translate(6px, 6px) scale(0.85);
+  transform-origin: 100% 100%;
+  transition:
+    opacity 220ms ease,
+    transform 320ms var(--spring);
+}
+
+.helper.talk .help-bub {
+  opacity: 1;
+  transform: none;
+}
+
+@include bp.hover {
+  /* Se asoma un poco más e inclina la cabeza */
+  .helper.on:hover .help-masc img {
+    transform: translateY(4%) rotate(-6deg);
+  }
+  .helper.on:hover .help-bub {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@include bp.mobile {
+  .helper {
+    right: 10px;
+  }
+  .help-masc {
+    width: 92px;
+    height: 86px;
+
+    img {
+      width: 92px;
+    }
+  }
+  .help-bub {
+    font-size: 13px;
+    margin-bottom: 54px;
+  }
+}
+
+@include bp.reduced {
+  .help-masc img {
+    transform: none;
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+  .helper.on .help-masc img,
+  .helper.on:hover .help-masc img,
+  .helper.on:active .help-masc img {
+    transform: translateY(14%);
+    opacity: 1;
+  }
+  .help-bub {
+    transform: none;
+    transition: opacity 200ms ease;
+  }
+}

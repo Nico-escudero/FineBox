@@ -1,0 +1,23 @@
+<app-loader />
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<app-header />
+
+<main id="contenido">
+  <app-hero />
+  <app-categories />
+
+  <app-wave-divider [from]="colors.white" [to]="colors.sand" [shape]="1" />
+  <app-catalog />
+
+  <app-wave-divider [from]="colors.sand" [to]="colors.orange" [shape]="2" />
+  <app-plan-canje />
+  <app-wave-divider [from]="colors.orange" [to]="colors.white" [shape]="3" />
+
+  <app-services />
+  <app-payments-showroom />
+</main>
+
+<app-wave-divider [from]="colors.white" [to]="colors.ink" [shape]="4" />
+<app-footer />
+
+<app-whatsapp-helper />

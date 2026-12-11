@@ -1,0 +1,28 @@
+:host {
+  display: block;
+}
+
+main {
+  display: block;
+}
+
+/* Enlace de salto para teclado */
+.skip {
+  position: fixed;
+  left: 16px;
+  top: 12px;
+  z-index: 50;
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--sand);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform 200ms var(--ease);
+
+  &:focus-visible {
+    transform: none;
+    color: var(--sand);
+  }
+}

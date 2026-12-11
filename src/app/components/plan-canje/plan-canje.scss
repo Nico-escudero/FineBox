@@ -1,0 +1,211 @@
+@use 'bp';
+
+:host {
+  display: block;
+}
+
+.canje {
+  background: var(--or);
+  color: var(--ink-btn);
+  padding-top: 72px;
+  overflow-x: clip;
+
+  :focus-visible {
+    outline-color: var(--ink-btn);
+  }
+}
+
+.canje-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+
+.h2 {
+  font-size: clamp(64px, 8vw, 124px);
+}
+
+.canje-lead {
+  font-size: 20px;
+  font-weight: 500;
+  max-width: 26em;
+  margin: 22px 0 32px;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  counter-reset: s;
+
+  li {
+    counter-increment: s;
+    display: grid;
+    grid-template-columns: 54px 1fr;
+    gap: 14px;
+    padding: 18px 0;
+    border-top: 1.5px solid rgba(20, 12, 3, 0.25);
+
+    &::before {
+      content: counter(s);
+      font-family: 'Archivo', sans-serif;
+      font-stretch: 70%;
+      font-weight: 900;
+      font-size: 40px;
+      line-height: 1;
+    }
+  }
+
+  b {
+    display: block;
+    font-size: 17px;
+  }
+
+  span {
+    font-size: 15px;
+    color: #3e2a12;
+  }
+}
+
+.fine {
+  font-size: 13px;
+  margin: 20px 0 0;
+  font-weight: 600;
+}
+
+/* ---------- Tarjeta cotizador ---------- */
+.canje-card {
+  position: relative;
+  background: var(--ink-btn);
+  color: var(--sand);
+  border-radius: 24px;
+  padding: 30px 30px 34px;
+  margin: 120px 0 0;
+
+  :focus-visible {
+    outline-color: var(--or);
+  }
+
+  > img {
+    position: absolute;
+    right: -14px;
+    top: -150px;
+    width: 220px;
+    height: auto;
+    filter: drop-shadow(0 16px 20px rgba(0, 0, 0, 0.35));
+    pointer-events: none;
+  }
+
+  h3 {
+    margin: 0 0 6px;
+    font-size: 22px;
+  }
+
+  > p {
+    margin: 0 0 20px;
+    color: #aba196;
+    font-size: 15px;
+    max-width: 19em;
+  }
+
+  .btn {
+    width: 100%;
+    margin-top: 6px;
+  }
+}
+
+.fld {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+
+  label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #d3c9be;
+  }
+
+  select,
+  textarea {
+    border-radius: 12px;
+    background: #211e1b;
+    border: 1.5px solid #4a443e;
+    color: var(--sand);
+    font: inherit;
+    transition: border-color 200ms ease;
+
+    &:focus {
+      border-color: var(--or);
+      outline: 0;
+    }
+  }
+
+  select {
+    height: 50px;
+    font-size: 16px;
+    padding: 0 40px 0 14px;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23ABA196' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    cursor: pointer;
+
+    option {
+      background: #211e1b;
+      color: var(--sand);
+    }
+  }
+
+  textarea {
+    min-height: 92px;
+    font-size: 16px;
+    line-height: 1.45;
+    padding: 12px 14px;
+    resize: vertical;
+    caret-color: var(--or);
+
+    &::placeholder {
+      color: #9a9086;
+    }
+  }
+}
+
+.f2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@include bp.mobile {
+  .canje {
+    padding-top: 48px;
+  }
+  .canje-in {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .h2 {
+    font-size: clamp(64px, 20vw, 110px);
+  }
+  .canje-lead {
+    font-size: 18px;
+  }
+  .canje-card {
+    margin-top: 150px;
+    padding: 24px 20px 26px;
+
+    > img {
+      width: 170px;
+      top: -128px;
+      right: -4px;
+    }
+  }
+  .f2 {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

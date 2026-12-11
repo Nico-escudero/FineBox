@@ -1,0 +1,35 @@
+<section class="sec cats" aria-labelledby="cats-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="disp h2" id="cats-title">Elegí por dónde arrancar</h2>
+      <p>Cuatro mundos, una misma caja. Tocá una categoría y te llevamos directo a lo que hay.</p>
+    </div>
+
+    <div class="cat-grid">
+      @for (c of cards; track c.filtro) {
+        <a
+          class="cat"
+          [class]="c.clase"
+          href="#catalogo"
+          (click)="elegir(c.filtro)"
+          (pointermove)="tilt($event)"
+          (pointerleave)="reset($event)"
+        >
+          <h3 class="disp cat-name">{{ c.titulo }}</h3>
+          <p class="cat-sub">{{ c.sub }}</p>
+          <span class="cat-go" aria-hidden="true">
+            {{ c.cta }}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </span>
+          <img
+            [src]="'img/' + c.mascota + '.webp'"
+            alt=""
+            width="560"
+            [attr.height]="c.alto"
+            loading="lazy"
+          />
+        </a>
+      }
+    </div>
+  </div>
+</section>

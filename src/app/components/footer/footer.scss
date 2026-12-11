@@ -1,0 +1,112 @@
+@use 'bp';
+
+:host {
+  display: block;
+}
+
+.ft {
+  background: var(--ink);
+  color: var(--sand);
+  padding: 56px 0 40px;
+  overflow: hidden;
+
+  :focus-visible {
+    outline-color: var(--or);
+  }
+}
+
+.ft-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+
+.ft-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+
+  b {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #aba196;
+    margin-bottom: 6px;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--sand);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 200ms ease;
+
+    &:hover {
+      color: var(--or);
+    }
+  }
+}
+
+.ft-note {
+  font-size: 13px;
+  color: #aba196;
+  padding-top: 8px;
+}
+
+.ft-logo {
+  height: 92px;
+  width: auto;
+  display: block;
+  margin-bottom: 16px;
+}
+
+.ft-tag {
+  max-width: 22em;
+  color: #cfc7bc;
+  margin: 0;
+}
+
+.giant {
+  font-family: 'Archivo', sans-serif;
+  font-weight: 900;
+  font-stretch: 100%;
+  letter-spacing: -0.06em;
+  line-height: 0.78;
+  font-size: 24vw;
+  /* Compensa el letter-spacing negativo de la última letra para que no se corte */
+  text-indent: -0.06em;
+  color: var(--or);
+  margin: 64px 0 0;
+  white-space: nowrap;
+  text-align: center;
+  user-select: none;
+}
+
+.ft-bot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  color: #aba196;
+  font-size: 13px;
+  margin-top: 28px;
+}
+
+@include bp.mobile {
+  .ft {
+    padding-top: 48px;
+  }
+  .ft-top {
+    gap: 28px 40px;
+  }
+  .ft-brand {
+    flex-basis: 100%;
+  }
+  .giant {
+    margin-top: 40px;
+  }
+}

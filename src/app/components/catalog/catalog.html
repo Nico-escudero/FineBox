@@ -1,0 +1,94 @@
+<section class="catalog sec" id="catalogo" aria-labelledby="catalogo-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="disp h2" id="catalogo-title">Catálogo</h2>
+      <p>
+        Los precios te los pasamos por WhatsApp: se mueven con el dólar y cambian si comprás por
+        menor o por mayor.
+      </p>
+    </div>
+
+    <div class="tools">
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        <span class="sr">Buscar en el catálogo</span>
+        <input
+          type="search"
+          placeholder="Buscá perfume, marca o modelo"
+          autocomplete="off"
+          enterkeyhint="search"
+          [value]="f.query()"
+          (input)="onSearch($event)"
+        />
+      </label>
+      <label class="switch">
+        <input type="checkbox" role="switch" [checked]="f.soloStock()" (change)="onStock($event)" />
+        Solo con stock
+      </label>
+    </div>
+
+    <div class="chips" role="group" aria-label="Categorías">
+      @for (c of chips; track c.id) {
+        <button
+          type="button"
+          class="chip"
+          [class.on]="f.categoria() === c.id"
+          [attr.aria-pressed]="f.categoria() === c.id"
+          (click)="f.setCategoria(c.id)"
+        >
+          {{ c.label }} <span class="n">{{ f.contadores()[c.id] }}</span>
+        </button>
+      }
+    </div>
+
+    @if (f.muestraGenero()) {
+      <div class="seg" role="group" aria-label="Género">
+        @for (g of generos; track g.id) {
+          <button
+            type="button"
+            [class.on]="f.genero() === g.id"
+            [attr.aria-pressed]="f.genero() === g.id"
+            (click)="f.setGenero(g.id)"
+          >
+            {{ g.label }}
+          </button>
+        }
+      </div>
+    }
+
+    <p class="result" aria-live="polite">
+      {{ plural(total()) }} en {{ f.categoriaLabel() }}
+    </p>
+
+    @if (total() > 0) {
+      <ul class="grid">
+        @for (p of f.paginados(); track p.id) {
+          <li><app-product-card [product]="p" (open)="openProduct(p, $event)" /></li>
+        }
+      </ul>
+
+      @if (f.restantes() > 0) {
+        <div class="more-row">
+          <button type="button" class="btn btn-ghost" (click)="f.verMas()">
+            Ver más productos ({{ f.restantes() }})
+          </button>
+        </div>
+      }
+    } @else if (!productsService.loading()) {
+      <div class="empty">
+        <img src="img/mascota-tecnologia.webp" alt="Mascota de FineBox con tecnología" width="560" height="493" loading="lazy" />
+        <div>
+          <h3>{{ vacio().titulo }}</h3>
+          <p>{{ vacio().texto }}</p>
+          <a class="btn btn-or" [href]="vacio().link" target="_blank" rel="noopener">
+            Consultar por WhatsApp
+          </a>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+@if (selected(); as p) {
+  <app-product-modal [product]="p" (closed)="closeProduct()" />
+}

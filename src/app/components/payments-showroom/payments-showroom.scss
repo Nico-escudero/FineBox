@@ -1,0 +1,157 @@
+@use 'bp';
+
+:host {
+  display: block;
+}
+
+.ps-sec {
+  padding-top: 0;
+}
+
+.ps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.ps-card {
+  position: relative;
+  border-radius: 24px;
+  padding: 36px;
+  min-height: 460px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  scroll-margin-top: calc(var(--hdr-h) + 16px);
+
+  .h2 {
+    font-size: clamp(44px, 4.4vw, 64px);
+    max-width: 7em;
+  }
+
+  p {
+    margin: 16px 0 22px;
+    max-width: 22em;
+    position: relative;
+    z-index: 1;
+  }
+
+  > img {
+    position: absolute;
+    right: -8px;
+    bottom: -10px;
+    width: 44%;
+    max-width: 260px;
+    height: auto;
+    filter: drop-shadow(0 12px 14px rgba(20, 12, 3, 0.2));
+    pointer-events: none;
+  }
+
+  .ctas {
+    margin-top: auto;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
+
+.pay {
+  background: var(--ink);
+  color: var(--sand);
+
+  p {
+    color: #cfc7bc;
+  }
+
+  :focus-visible {
+    outline-color: var(--or);
+  }
+}
+
+.show {
+  background: var(--pastel-te);
+
+  p {
+    color: #4b433b;
+  }
+}
+
+.paylist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 19em;
+  position: relative;
+  z-index: 1;
+
+  li {
+    border: 1.5px solid var(--sand);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-weight: 700;
+    font-size: 14px;
+    background: var(--ink);
+  }
+}
+
+.appt {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--sand);
+  font-weight: 700;
+  font-size: 14px;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    color: var(--or);
+  }
+}
+
+@include bp.tablet {
+  .ps-card > img {
+    width: 36%;
+  }
+  .paylist {
+    max-width: 60%;
+  }
+}
+
+@include bp.mobile {
+  .ps {
+    grid-template-columns: 1fr;
+  }
+  .ps-card {
+    min-height: 0;
+    padding: 26px 24px 0;
+
+    /* Mascota debajo del contenido, alineada a la derecha */
+    > img {
+      position: static;
+      align-self: flex-end;
+      width: 54%;
+      max-width: 210px;
+      margin: 16px -10px -4px 0;
+    }
+
+    .ctas {
+      margin-top: 4px;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+  .paylist {
+    max-width: none;
+  }
+}
