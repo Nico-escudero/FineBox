@@ -16,6 +16,19 @@
 
     <button
       type="button"
+      class="cart-btn"
+      [class.bump]="bump()"
+      (click)="abrirCarrito()"
+      [attr.aria-label]="cart.unidades() ? 'Ver carrito, ' + cart.unidades() + ' productos' : 'Ver carrito, vacío'"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2" /><circle cx="10" cy="20.5" r="1.2" /><circle cx="17" cy="20.5" r="1.2" /></svg>
+      @if (cart.unidades()) {
+        <span class="cart-n num" aria-hidden="true">{{ cart.unidades() > 99 ? '99+' : cart.unidades() }}</span>
+      }
+    </button>
+
+    <button
+      type="button"
       class="menu-btn"
       [attr.aria-expanded]="open()"
       aria-controls="menu-mobile"

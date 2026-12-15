@@ -1,5 +1,13 @@
 import { Injectable } from '@angular/core';
-import { Product } from '../models/product.model';
+import { Product, pesos } from '../models/product.model';
+
+/** Renglón del pedido que se manda por WhatsApp. */
+export interface ItemPedido {
+  marca: string;
+  nombre: string;
+  cantidad: number;
+  precio?: number;
+}
 
 export interface CanjeDatos {
   modelo: string;
@@ -52,6 +60,26 @@ export class WhatsappService {
   /** Botón del pop-up de producto. */
   productoInfo(p: Pick<Product, 'marca' | 'nombre'>): string {
     return this.link(`Hola FineBox! Quiero más información sobre ${p.marca} ${p.nombre}.`);
+  }
+
+  /** Pedido del carrito, renglón por renglón, con total. */
+  pedido(items: ItemPedido[]): string {
+    const lineas = items.map((i) => {
+      const nombre = [i.marca, i.nombre].filter(Boolean).join(' ');
+      const precio = i.precio === undefined ? 'precio a confirmar' : pesos(i.precio * i.cantidad);
+      return `• ${i.cantidad} × ${nombre} — ${precio}`;
+    });
+    const total = items.reduce((s, i) => s + (i.precio ?? 0) * i.cantidad, 0);
+    const faltan = items.some((i) => i.precio === undefined);
+    const pie =
+      total > 0
+        ? `Total: ${pesos(total)}${faltan ? ' + lo que haya que confirmar' : ''}`
+        : '¿Me pasan el total?';
+    return this.link(
+      ['Hola FineBox! Quiero hacer este pedido:', '', ...lineas, '', pie, '', '¿Me confirman disponibilidad y cómo seguimos?'].join(
+        '\n',
+      ),
+    );
   }
 
   canje(d: CanjeDatos): string {

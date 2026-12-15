@@ -1,0 +1,431 @@
+- generic [ref=f1e3]:
+  - link "Saltar al contenido" [ref=f1e4] [cursor=pointer]:
+    - /url: "#contenido"
+  - banner [ref=f1e6]:
+    - generic [ref=f1e7]:
+      - link "FineBox Tandil, ir al inicio" [ref=f1e8] [cursor=pointer]:
+        - /url: "#inicio"
+        - img "FineBox" [ref=f1e9]
+      - navigation "Principal" [ref=f1e10]:
+        - link "Catálogo" [ref=f1e11] [cursor=pointer]:
+          - /url: "#catalogo"
+        - link "Plan Canje" [ref=f1e12] [cursor=pointer]:
+          - /url: "#plan-canje"
+        - link "Mayoristas" [ref=f1e13] [cursor=pointer]:
+          - /url: "#mayoristas"
+        - link "Showroom" [ref=f1e14] [cursor=pointer]:
+          - /url: "#showroom"
+      - link "Escribinos" [ref=f1e15] [cursor=pointer]:
+        - /url: https://wa.me/5492494251612?text=Hola%20FineBox!%20Quer%C3%ADa%20hacer%20una%20consulta.
+      - button "Ver carrito, 1 productos" [ref=f1e16] [cursor=pointer]:
+        - generic [aria-hidden] [ref=f1e21]: "1"
+  - main [ref=f1e22]:
+    - region [ref=f1e24]:
+      - generic [ref=f1e25]:
+        - generic [ref=f1e26]:
+          - heading "Traído de afuera. Original de verdad." [level=1] [ref=f1e27]
+          - paragraph [ref=f1e28]: Perfumes árabes y de diseñador, Victoria's Secret, iPhone y tecnología. Vendemos por menor y por mayor desde Tandil, con envíos a todo el país.
+          - generic [ref=f1e29]:
+            - link "Ver catálogo" [ref=f1e30] [cursor=pointer]:
+              - /url: "#catalogo"
+            - link "Consultar por WhatsApp" [ref=f1e33] [cursor=pointer]:
+              - /url: https://wa.me/5492494251612?text=Hola%20FineBox!%20Quer%C3%ADa%20hacer%20una%20consulta.
+        - generic [ref=f1e34]:
+          - generic [ref=f1e36]:
+            - generic [ref=f1e37]:
+              - generic [ref=f1e38]: Envío internacional
+              - img "FineBox" [ref=f1e39]
+            - paragraph [ref=f1e40]: Traemos desde
+            - paragraph [ref=f1e41]: El exterior
+            - generic [ref=f1e42]:
+              - generic [ref=f1e43]:
+                - term [ref=f1e44]: Destino
+                - definition [ref=f1e45]: Toda la Argentina
+              - generic [ref=f1e46]:
+                - term [ref=f1e47]: Contenido
+                - definition [ref=f1e48]: Perfumes, cosmética, tecnología
+              - generic [ref=f1e49]:
+                - term [ref=f1e50]: Estado
+                - definition [ref=f1e51]: 100% original
+            - generic [ref=f1e54]: 100%original
+          - 'button "Mascota de FineBox: tocala para saludar" [ref=f1e59] [cursor=pointer]':
+            - generic [aria-hidden]: ¡Hola! Traigo cosas del mundo
+      - list [ref=f1e62]:
+        - listitem [ref=f1e63]:
+          - generic [ref=f1e68]:
+            - generic [ref=f1e69]: Importados
+            - generic [ref=f1e70]: Productos traídos del exterior, de las marcas que buscás.
+        - listitem [ref=f1e71]:
+          - generic [ref=f1e76]:
+            - generic [ref=f1e77]: Por menor y mayor
+            - generic [ref=f1e78]: Llevá una unidad o armá tu pedido para revender.
+        - listitem [ref=f1e79]:
+          - generic [ref=f1e84]:
+            - generic [ref=f1e85]: 100% originales
+            - generic [ref=f1e86]: Producto original, sin réplicas ni imitaciones.
+        - listitem [ref=f1e87]:
+          - generic [ref=f1e93]:
+            - generic [ref=f1e94]: Envíos a todo el país
+            - generic [ref=f1e95]: Desde Tandil a cualquier punto de Argentina.
+    - region [ref=f1e97]:
+      - generic [ref=f1e98]:
+        - generic [ref=f1e99]:
+          - heading "Elegí por dónde arrancar" [level=2] [ref=f1e100]
+          - paragraph [ref=f1e101]: Cuatro mundos, una misma caja. Tocá una categoría y te llevamos directo a lo que hay.
+        - generic [ref=f1e102]:
+          - link [ref=f1e103] [cursor=pointer]:
+            - /url: "#catalogo"
+            - heading "Perfumes árabes" [level=3] [ref=f1e104]
+            - paragraph [ref=f1e105]: Lattafa, Rasasi, Armaf, Al Haramain, French Avenue
+            - generic [aria-hidden] [ref=f1e106]: Ver perfumes
+          - link [ref=f1e109] [cursor=pointer]:
+            - /url: "#catalogo"
+            - heading "Perfumes de diseñador" [level=3] [ref=f1e110]
+            - paragraph [ref=f1e111]: Dior, Paco Rabanne, Jean Paul Gaultier, Montale
+            - generic [aria-hidden] [ref=f1e112]: Ver perfumes
+          - link [ref=f1e115] [cursor=pointer]:
+            - /url: "#catalogo"
+            - heading "Victoria's Secret" [level=3] [ref=f1e116]
+            - paragraph [ref=f1e117]: Body splash, cremas y kits de regalo
+            - generic [aria-hidden] [ref=f1e118]: Ver productos
+          - link [ref=f1e121] [cursor=pointer]:
+            - /url: "#catalogo"
+            - heading "Tecnología" [level=3] [ref=f1e122]
+            - paragraph [ref=f1e123]: iPhone, parlantes JBL y computadoras
+            - generic [aria-hidden] [ref=f1e124]: Ver tecnología
+    - region [ref=f1e131]:
+      - generic [ref=f1e132]:
+        - generic [ref=f1e133]:
+          - heading "Catálogo" [level=2] [ref=f1e134]
+          - paragraph [ref=f1e135]: Precios minoristas en pesos, se mueven con el dólar. Armá tu carrito y mandanos el pedido por WhatsApp. ¿Comprás por mayor? Consultanos.
+        - generic [ref=f1e136]:
+          - generic [ref=f1e137]:
+            - generic [ref=f1e141]: Buscar en el catálogo
+            - searchbox "Buscar en el catálogo" [ref=f1e142]
+          - generic [ref=f1e143] [cursor=pointer]:
+            - switch "Solo con stock" [ref=f1e144]
+            - text: Solo con stock
+        - group "Categorías" [ref=f1e145]:
+          - button "Todo 213" [pressed] [ref=f1e146] [cursor=pointer]:
+            - text: Todo
+            - generic [ref=f1e147]: "213"
+          - button "Perfumes árabes 146" [ref=f1e148] [cursor=pointer]:
+            - text: Perfumes árabes
+            - generic [ref=f1e149]: "146"
+          - button "Perfumes de diseñador 31" [ref=f1e150] [cursor=pointer]:
+            - text: Perfumes de diseñador
+            - generic [ref=f1e151]: "31"
+          - button "Victoria's Secret 31" [ref=f1e152] [cursor=pointer]:
+            - text: Victoria's Secret
+            - generic [ref=f1e153]: "31"
+          - button "Celulares 0" [ref=f1e154] [cursor=pointer]:
+            - text: Celulares
+            - generic [ref=f1e155]: "0"
+          - button "Parlantes 5" [ref=f1e156] [cursor=pointer]:
+            - text: Parlantes
+            - generic [ref=f1e157]: "5"
+          - button "Computadoras 0" [ref=f1e158] [cursor=pointer]:
+            - text: Computadoras
+            - generic [ref=f1e159]: "0"
+        - paragraph [ref=f1e160]: 213 productos en Todo
+        - list [ref=f1e161]:
+          - listitem [ref=f1e162]:
+            - article [ref=f1e164]:
+              - button "Afnan Supremacy kit hombre Afnan Supremacy kit hombre $ 167.636" [ref=f1e165] [cursor=pointer]:
+                - img "Afnan Supremacy kit hombre" [ref=f1e168]
+                - generic [ref=f1e169]:
+                  - generic [ref=f1e170]: Afnan
+                  - generic [ref=f1e171]: Supremacy kit hombre
+                  - generic [ref=f1e172]: $ 167.636
+              - generic [ref=f1e173]:
+                - generic [ref=f1e174]: A pedido
+                - 'button "Sin stock: Supremacy kit hombre" [disabled] [ref=f1e176]': Sin stock
+          - listitem [ref=f1e178]:
+            - article [ref=f1e180]:
+              - button "Al Haramain l aventure femenino Al Haramain l aventure femenino $ 66.154" [ref=f1e181] [cursor=pointer]:
+                - img "Al Haramain l aventure femenino" [ref=f1e183]
+                - generic [ref=f1e184]:
+                  - generic [ref=f1e185]: Al Haramain
+                  - generic [ref=f1e186]: l aventure femenino
+                  - generic [ref=f1e187]: $ 66.154
+              - generic [ref=f1e188]:
+                - generic [ref=f1e189]: Últimas unidades
+                - 'button "Ya tenés todas las unidades en el carrito: l aventure femenino" [disabled] [ref=f1e191]': En el carrito
+          - listitem [ref=f1e193]:
+            - article [ref=f1e195]:
+              - button "Al Haramain L'Aventure Al Haramain L'Aventure $ 66.154" [ref=f1e196] [cursor=pointer]:
+                - img "Al Haramain L'Aventure" [ref=f1e199]
+                - generic [ref=f1e200]:
+                  - generic [ref=f1e201]: Al Haramain
+                  - generic [ref=f1e202]: L'Aventure
+                  - generic [ref=f1e203]: $ 66.154
+              - generic [ref=f1e204]:
+                - generic [ref=f1e205]: Últimas unidades
+                - 'button "Agregar al carrito: Al Haramain L''Aventure" [ref=f1e207] [cursor=pointer]': Agregar
+          - listitem [ref=f1e211]:
+            - article [ref=f1e213]:
+              - button "Alhambra Salvo Alhambra Salvo $ 45.575" [ref=f1e214] [cursor=pointer]:
+                - img "Alhambra Salvo" [ref=f1e217]
+                - generic [ref=f1e218]:
+                  - generic [ref=f1e219]: Alhambra
+                  - generic [ref=f1e220]: Salvo
+                  - generic [ref=f1e221]: $ 45.575
+              - generic [ref=f1e222]:
+                - generic [ref=f1e223]: Últimas unidades
+                - 'button "Agregar al carrito: Alhambra Salvo" [ref=f1e225] [cursor=pointer]': Agregar
+          - listitem [ref=f1e229]:
+            - article [ref=f1e231]:
+              - button "Alhambra salvo masculino Alhambra salvo masculino $ 45.575" [ref=f1e232] [cursor=pointer]:
+                - img "Alhambra salvo masculino" [ref=f1e235]
+                - generic [ref=f1e236]:
+                  - generic [ref=f1e237]: Alhambra
+                  - generic [ref=f1e238]: salvo masculino
+                  - generic [ref=f1e239]: $ 45.575
+              - generic [ref=f1e240]:
+                - generic [ref=f1e241]: Últimas unidades
+                - 'button "Agregar al carrito: Alhambra salvo masculino" [ref=f1e243] [cursor=pointer]': Agregar
+          - listitem [ref=f1e247]:
+            - article [ref=f1e249]:
+              - button "Armaf 9 am dive masculino Armaf 9 am dive masculino $ 64.705" [ref=f1e250] [cursor=pointer]:
+                - img "Armaf 9 am dive masculino" [ref=f1e253]
+                - generic [ref=f1e254]:
+                  - generic [ref=f1e255]: Armaf
+                  - generic [ref=f1e256]: 9 am dive masculino
+                  - generic [ref=f1e257]: $ 64.705
+              - generic [ref=f1e258]:
+                - generic [ref=f1e259]: A pedido
+                - 'button "Sin stock: 9 am dive masculino" [disabled] [ref=f1e261]': Sin stock
+          - listitem [ref=f1e263]:
+            - article [ref=f1e265]:
+              - button "Armaf 9 PM Armaf 9 PM $ 67.637" [ref=f1e266] [cursor=pointer]:
+                - img "Armaf 9 PM" [ref=f1e269]
+                - generic [ref=f1e270]:
+                  - generic [ref=f1e271]: Armaf
+                  - generic [ref=f1e272]: 9 PM
+                  - generic [ref=f1e273]: $ 67.637
+              - generic [ref=f1e274]:
+                - generic [ref=f1e275]: Últimas unidades
+                - 'button "Agregar al carrito: Armaf 9 PM" [ref=f1e277] [cursor=pointer]': Agregar
+          - listitem [ref=f1e281]:
+            - article [ref=f1e283]:
+              - button "Armaf 9 pm masculino Armaf 9 pm masculino $ 67.637" [ref=f1e284] [cursor=pointer]:
+                - img "Armaf 9 pm masculino" [ref=f1e287]
+                - generic [ref=f1e288]:
+                  - generic [ref=f1e289]: Armaf
+                  - generic [ref=f1e290]: 9 pm masculino
+                  - generic [ref=f1e291]: $ 67.637
+              - generic [ref=f1e292]:
+                - generic [ref=f1e293]: Últimas unidades
+                - 'button "Agregar al carrito: Armaf 9 pm masculino" [ref=f1e295] [cursor=pointer]': Agregar
+          - listitem [ref=f1e299]:
+            - article [ref=f1e301]:
+              - button "Armaf 9 pm night masculino Armaf 9 pm night masculino $ 120.578" [ref=f1e302] [cursor=pointer]:
+                - img "Armaf 9 pm night masculino" [ref=f1e305]
+                - generic [ref=f1e306]:
+                  - generic [ref=f1e307]: Armaf
+                  - generic [ref=f1e308]: 9 pm night masculino
+                  - generic [ref=f1e309]: $ 120.578
+              - generic [ref=f1e310]:
+                - generic [ref=f1e311]: Últimas unidades
+                - 'button "Agregar al carrito: Armaf 9 pm night masculino" [ref=f1e313] [cursor=pointer]': Agregar
+          - listitem [ref=f1e317]:
+            - article [ref=f1e319]:
+              - button "Armaf beach party unisex Armaf beach party unisex $ 88.234" [ref=f1e320] [cursor=pointer]:
+                - img "Armaf beach party unisex" [ref=f1e323]
+                - generic [ref=f1e324]:
+                  - generic [ref=f1e325]: Armaf
+                  - generic [ref=f1e326]: beach party unisex
+                  - generic [ref=f1e327]: $ 88.234
+              - generic [ref=f1e328]:
+                - generic [ref=f1e329]: Últimas unidades
+                - 'button "Agregar al carrito: Armaf beach party unisex" [ref=f1e331] [cursor=pointer]': Agregar
+          - listitem [ref=f1e335]:
+            - article [ref=f1e337]:
+              - button "Armaf club de nuit bling masculino Armaf club de nuit bling masculino $ 102.931" [ref=f1e338] [cursor=pointer]:
+                - img "Armaf club de nuit bling masculino" [ref=f1e341]
+                - generic [ref=f1e342]:
+                  - generic [ref=f1e343]: Armaf
+                  - generic [ref=f1e344]: club de nuit bling masculino
+                  - generic [ref=f1e345]: $ 102.931
+              - generic [ref=f1e346]:
+                - generic [ref=f1e347]: A pedido
+                - 'button "Sin stock: club de nuit bling masculino" [disabled] [ref=f1e349]': Sin stock
+          - listitem [ref=f1e351]:
+            - article [ref=f1e353]:
+              - button "Armaf club de nuit iconic masculino Armaf club de nuit iconic masculino $ 82.352" [ref=f1e354] [cursor=pointer]:
+                - img "Armaf club de nuit iconic masculino" [ref=f1e357]
+                - generic [ref=f1e358]:
+                  - generic [ref=f1e359]: Armaf
+                  - generic [ref=f1e360]: club de nuit iconic masculino
+                  - generic [ref=f1e361]: $ 82.352
+              - generic [ref=f1e362]:
+                - generic [ref=f1e363]: A pedido
+                - 'button "Sin stock: club de nuit iconic masculino" [disabled] [ref=f1e365]': Sin stock
+        - button "Ver más productos (201)" [ref=f1e368] [cursor=pointer]
+    - region [ref=f1e373]:
+      - generic [ref=f1e374]:
+        - generic [ref=f1e375]:
+          - heading "Plan Canje" [level=2] [ref=f1e376]
+          - paragraph [ref=f1e377]: "Renová tu iPhone: traé el que tenés, lo tomamos como parte de pago y te llevás uno nuevo."
+          - list [ref=f1e378]:
+            - listitem [ref=f1e379]:
+              - generic [ref=f1e380]:
+                - generic [ref=f1e381]: Contanos qué equipo tenés
+                - text: Modelo, capacidad y estado de la batería.
+            - listitem [ref=f1e382]:
+              - generic [ref=f1e383]:
+                - generic [ref=f1e384]: Te pasamos la cotización
+                - text: Revisamos el equipo y te decimos cuánto lo tomamos.
+            - listitem [ref=f1e385]:
+              - generic [ref=f1e386]:
+                - generic [ref=f1e387]: Te llevás el nuevo
+                - text: Pagás la diferencia y salís con tu iPhone.
+          - paragraph [ref=f1e388]: Equipos nuevos desde iPhone 16 en adelante.
+        - form [ref=f1e389]:
+          - img "Mascota de FineBox con un celular"
+          - heading "Cotizá tu canje" [level=3] [ref=f1e390]
+          - paragraph [ref=f1e391]: Completá los datos y te mandamos la cotización por WhatsApp.
+          - generic [ref=f1e392]:
+            - generic [ref=f1e393]:
+              - generic [ref=f1e394]: Tu iPhone actual
+              - combobox "Tu iPhone actual" [ref=f1e395] [cursor=pointer]:
+                - option "iPhone 12"
+                - option "iPhone 13" [selected]
+                - option "iPhone 14"
+                - option "iPhone 15"
+                - option "iPhone 15 Pro"
+                - option "Otro modelo"
+            - generic [ref=f1e396]:
+              - generic [ref=f1e397]: Batería
+              - combobox "Batería" [ref=f1e398] [cursor=pointer]:
+                - option "Más de 90%" [selected]
+                - option "Entre 80% y 89%"
+                - option "Menos de 80%"
+          - generic [ref=f1e399]:
+            - generic [ref=f1e400]:
+              - generic [ref=f1e401]: Almacenamiento
+              - combobox "Almacenamiento" [ref=f1e402] [cursor=pointer]:
+                - option "64 GB"
+                - option "128 GB" [selected]
+                - option "256 GB"
+                - option "512 GB"
+                - option "1 TB"
+            - generic [ref=f1e403]:
+              - generic [ref=f1e404]: Querés llevarte
+              - combobox "Querés llevarte" [ref=f1e405] [cursor=pointer]:
+                - option "iPhone 16" [selected]
+                - option "iPhone 16 Pro"
+                - option "iPhone 16 Pro Max"
+                - option "Todavía no sé"
+          - generic [ref=f1e406]:
+            - generic [ref=f1e407]: ¿Tiene algún detalle?
+            - textbox "¿Tiene algún detalle?" [ref=f1e408]:
+              - /placeholder: "Ej: pantalla rayada, tapa trasera rota, Face ID no anda. Si está impecable, dejalo vacío."
+          - link "Pedir cotización por WhatsApp" [ref=f1e409] [cursor=pointer]:
+            - /url: https://wa.me/5492494251612?text=Hola%20FineBox!%20Quiero%20cotizar%20el%20Plan%20Canje.%20Tengo%20un%20iPhone%2013%20de%20128%20GB%20(bater%C3%ADa%3A%20M%C3%A1s%20de%2090%25).%20Detalles%3A%20Est%C3%A1%20sin%20detalles.%20Me%20interesa%20iPhone%2016.
+    - region [ref=f1e416]:
+      - generic [ref=f1e417]:
+        - generic [ref=f1e418]:
+          - heading "Cómo trabajamos" [level=2] [ref=f1e419]
+          - paragraph [ref=f1e420]: "Una unidad para vos o un pedido grande para tu negocio: el trato es el mismo."
+        - generic [ref=f1e421]:
+          - article [ref=f1e422]:
+            - heading "Artículos importados" [level=3] [ref=f1e423]
+            - paragraph [ref=f1e424]: Traemos perfumes, cosmética y tecnología del exterior. ¿No lo ves en el catálogo? Preguntanos y te decimos si lo podemos conseguir.
+            - img "Mascota de FineBox con una caja importada"
+          - article [ref=f1e425]:
+            - heading "Minorista y mayorista" [level=3] [ref=f1e426]
+            - paragraph [ref=f1e427]: Comprá una unidad o armá tu pedido para revender. Si tenés un local o vendés por redes, pedinos la lista mayorista.
+            - link "Pedir lista mayorista" [ref=f1e428] [cursor=pointer]:
+              - /url: https://wa.me/5492494251612?text=Hola%20FineBox!%20Quiero%20recibir%20la%20lista%20mayorista.
+            - img "Mascota de FineBox con cajas para mayoristas"
+          - article [ref=f1e429]:
+            - generic [ref=f1e434]:
+              - heading "100% originales" [level=3] [ref=f1e435]
+              - paragraph [ref=f1e436]:
+                - text: Vendemos productos originales. En
+                - link "nuestro Instagram" [ref=f1e437] [cursor=pointer]:
+                  - /url: https://www.instagram.com/fineboxtandil/
+                - text: te mostramos cómo reconocer un Victoria's Secret original.
+          - article [ref=f1e438]:
+            - generic [ref=f1e444]:
+              - heading "Envíos a Argentina" [level=3] [ref=f1e445]
+              - paragraph [ref=f1e446]: Mandamos a todo el país. Si estás en Tandil, coordinamos la entrega o una visita al showroom con cita previa.
+    - region "Medios de pago y showroom" [ref=f1e448]:
+      - generic [ref=f1e449]:
+        - article [ref=f1e450]:
+          - heading "Pagás como te quede cómodo" [level=2] [ref=f1e451]
+          - paragraph [ref=f1e452]: Aceptamos estos medios de pago. Las cuotas y recargos te los confirmamos por WhatsApp.
+          - list [ref=f1e453]:
+            - listitem [ref=f1e454]: Efectivo
+            - listitem [ref=f1e455]: Transferencia
+            - listitem [ref=f1e456]: Tarjeta de débito
+            - listitem [ref=f1e457]: Tarjeta de crédito
+            - listitem [ref=f1e458]: Mercado Pago
+          - img "Mascota de FineBox con medios de pago"
+        - article [ref=f1e459]:
+          - heading "Showroom en Tandil" [level=2] [ref=f1e460]
+          - generic [ref=f1e461]: Solo con cita previa
+          - paragraph [ref=f1e465]: Vení a probar los perfumes y ver los productos en persona. Escribinos y elegimos juntos el día y el horario de tu visita.
+          - link "Pedir cita por WhatsApp" [ref=f1e467] [cursor=pointer]:
+            - /url: https://wa.me/5492494251612?text=Hola%20FineBox!%20Quiero%20pedir%20una%20cita%20para%20conocer%20el%20showroom.
+          - img "Mascota de FineBox en el showroom"
+  - contentinfo [ref=f1e472]:
+    - generic [ref=f1e474]:
+      - generic [ref=f1e475]:
+        - img "FineBox Tandil" [ref=f1e476]
+        - paragraph [ref=f1e477]: Artículos importados y originales, por menor y por mayor, desde Tandil para toda Argentina.
+      - navigation "Seguinos" [ref=f1e478]:
+        - link "Instagram @fineboxtandil" [ref=f1e480] [cursor=pointer]:
+          - /url: https://www.instagram.com/fineboxtandil/
+        - link "WhatsApp" [ref=f1e481] [cursor=pointer]:
+          - /url: https://wa.me/5492494251612?text=Hola%20FineBox!%20Quer%C3%ADa%20hacer%20una%20consulta.
+      - generic [ref=f1e482]:
+        - generic [ref=f1e483]: Contacto
+        - link "+54 9 2494 25-1612" [ref=f1e484] [cursor=pointer]:
+          - /url: https://wa.me/5492494251612?text=Hola%20FineBox!%20Quer%C3%ADa%20hacer%20una%20consulta.
+        - link "11 de Septiembre 359, Tandil" [ref=f1e485] [cursor=pointer]:
+          - /url: https://www.google.com/maps/search/?api=1&query=11%20de%20Septiembre%20359%2C%20Tandil%2C%20Buenos%20Aires
+        - generic [ref=f1e486]: Showroom con cita previa
+      - navigation "Comprar" [ref=f1e487]:
+        - link "Catálogo" [ref=f1e489] [cursor=pointer]:
+          - /url: "#catalogo"
+        - link "Plan Canje" [ref=f1e490] [cursor=pointer]:
+          - /url: "#plan-canje"
+        - link "Lista mayorista" [ref=f1e491] [cursor=pointer]:
+          - /url: https://wa.me/5492494251612?text=Hola%20FineBox!%20Quiero%20recibir%20la%20lista%20mayorista.
+    - paragraph [aria-hidden] [ref=f1e492]: FineBox
+    - generic [ref=f1e494]:
+      - generic [ref=f1e495]: © 2026 FineBox Tandil
+      - generic [ref=f1e496]: By @sole_fraga
+  - generic:
+    - link "Escribinos por WhatsApp":
+      - /url: https://wa.me/5492494251612?text=Hola%20FineBox!%20Quer%C3%ADa%20hacer%20una%20consulta.
+      - generic [aria-hidden]: ¿Te ayudo?
+      - generic [ref=f1e497] [cursor=pointer]
+  - dialog [ref=f1e500]:
+    - banner [ref=f1e501]:
+      - heading "Tu pedido" [level=2] [ref=f1e502]
+      - generic [ref=f1e503]: 1 producto
+      - button "Cerrar carrito" [active] [ref=f1e504] [cursor=pointer]
+    - status [ref=f1e507]: "Ajustamos tu carrito: algunos productos ya no tienen tantas unidades."
+    - list "Productos en el carrito" [ref=f1e508]:
+      - listitem [ref=f1e509]:
+        - generic [ref=f1e511]:
+          - generic [ref=f1e512]: Al Haramain
+          - generic [ref=f1e513]: l aventure femenino
+          - generic [ref=f1e514]:
+            - group "Cantidad de l aventure femenino" [ref=f1e515]:
+              - button "Sacar l aventure femenino" [ref=f1e516] [cursor=pointer]
+              - generic [ref=f1e519]: "1"
+              - button "No hay más unidades" [disabled] [ref=f1e520]
+            - generic [ref=f1e523]: $ 66.154
+          - generic [ref=f1e524]: Es la última unidad
+    - contentinfo [ref=f1e525]:
+      - generic [ref=f1e526]:
+        - generic [ref=f1e527]: Total
+        - generic [ref=f1e528]: $ 66.154
+      - paragraph [ref=f1e529]: Precio minorista en pesos. Por mayor, consultanos.
+      - link "Hacer el pedido por WhatsApp" [ref=f1e530] [cursor=pointer]:
+        - /url: https://wa.me/5492494251612?text=Hola%20FineBox!%20Quiero%20hacer%20este%20pedido%3A%0A%0A%E2%80%A2%201%20%C3%97%20Al%20Haramain%20l%20aventure%20femenino%20%E2%80%94%20%24%2066.154%0A%0ATotal%3A%20%24%2066.154%0A%0A%C2%BFMe%20confirman%20disponibilidad%20y%20c%C3%B3mo%20seguimos%3F
+      - button "Vaciar carrito" [ref=f1e533] [cursor=pointer]

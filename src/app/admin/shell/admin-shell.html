@@ -2,7 +2,6 @@
   <aside class="side" aria-label="Menú del panel">
     <a class="logo" routerLink="/admin/resumen" aria-label="FineBox Tandil, panel admin">
       <img class="logo-img" src="img/logo-finebox-blanco.png" alt="FineBox Tandil" width="140" height="58" />
-      <span class="tag">Admin</span>
     </a>
 
     <nav aria-label="Secciones" class="nav-list" style="display: contents">
@@ -23,6 +22,8 @@
         Ajustes
       </a>
     </nav>
+
+    <ad-dolar-card />
 
     <div class="side-ft">
       <span class="av" aria-hidden="true">SF</span>
@@ -55,7 +56,7 @@
         }
       </div>
       <div class="top-act">
-        <a class="usd num" routerLink="precios" title="Cambiar el dólar en Precios">
+        <a class="usd num" routerLink="precios" title="Dólar blue (venta) de DolarApi">
           <i aria-hidden="true"></i>
           Dólar blue {{ dolar() }}
         </a>

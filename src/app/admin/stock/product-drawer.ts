@@ -32,8 +32,6 @@ import { ToastService } from '../shared/toast.service';
       </div>
 
       <div class="drawer-bd">
-        <ad-product-form [producto]="producto()" [compacto]="true" />
-
         <!-- Registrar movimiento -->
         <form class="panel mov" [formGroup]="mov" (ngSubmit)="registrar()" novalidate>
           <div class="fsec">
@@ -78,6 +76,21 @@ import { ToastService } from '../shared/toast.service';
           </div>
         </form>
 
+        <!-- Ficha completa: plegada para que el panel no sea eterno -->
+        <details class="panel desp" (toggle)="$any($event.target).open && fichaCargada.set(true)">
+          <summary>
+            <span>
+              <b>Ficha del producto</b>
+              <small>Datos, foto, ficha técnica, costo y visibilidad</small>
+            </span>
+            <ad-icon name="der" class="desp-ico" />
+          </summary>
+          <!-- Se crea al abrirla la primera vez; cerrarla no pierde lo escrito. -->
+          @if (fichaCargada()) {
+            <ad-product-form [producto]="producto()" [compacto]="true" />
+          }
+        </details>
+
         <!-- Eliminar -->
         @if (!confirmando()) {
           <div class="panel peligro">
@@ -116,6 +129,7 @@ export class ProductDrawer {
 
   protected readonly nombre = nombreCompleto;
   protected readonly confirmando = signal(false);
+  protected readonly fichaCargada = signal(false);
   protected readonly eliminando = signal(false);
   protected readonly registrando = signal(false);
   protected readonly movError = signal<string | null>(null);

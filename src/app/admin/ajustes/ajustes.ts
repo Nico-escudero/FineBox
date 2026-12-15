@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { mensajeError } from '../../core/supabase/supabase.service';
 import { AdminStore, ProductoAdmin, nombreCompleto } from '../shared/admin-store.service';
-import { normalizar, parsearCsv, parsearNumero } from '../shared/csv';
+import { normalizar } from '../shared/csv';
+import { aWebp, rutaFoto } from '../shared/fotos';
+import { Parcial, leerArchivo, unirParciales } from '../shared/importar-planilla';
 import { Icon } from '../shared/icon';
 import { formato } from '../shared/precios';
 import { ToastService } from '../shared/toast.service';
@@ -11,9 +13,14 @@ interface FilaImport {
   texto: string;
   marca: string | null;
   nombre: string;
+  /** Sección de la planilla (PERFUMERIA, VAPERS…) o columna Categoría. */
+  seccion: string | null;
+  /** true si la sección coincidió sola con una categoría del panel. */
+  catDetectada: boolean;
   categoriaId: number | null;
   stock: number | null;
   costo: number | null;
+  pasador: number | null;
   existente: ProductoAdmin | null;
 }
 
@@ -32,19 +39,65 @@ export class Ajustes {
   protected readonly nombre = nombreCompleto;
 
   protected readonly filas = signal<FilaImport[]>([]);
-  protected readonly archivo = signal<string | null>(null);
+  protected readonly archivos = signal<string[]>([]);
   protected readonly error = signal<string | null>(null);
   protected readonly importando = signal(false);
   protected readonly progreso = signal(0);
-  protected readonly categoriaDefault = signal<number | null>(null);
   protected readonly ultimaImportacion = signal<string | null>(localStorage.getItem(MARCA_IMPORTACION));
 
   protected readonly nuevos = computed(() => this.filas().filter((f) => !f.existente));
   protected readonly existentes = computed(() => this.filas().filter((f) => f.existente));
-  protected readonly conCambios = computed(
-    () => this.existentes().filter((f) => this.cambiaStock(f) || this.cambiaCosto(f)).length,
-  );
+  protected readonly conCambios = computed(() => this.existentes().filter((f) => this.cambia(f)).length);
   protected readonly sinCategoria = computed(() => this.nuevos().filter((f) => !f.categoriaId).length);
+  /** Secciones de la planilla que no coinciden con ninguna categoría (ej. PERFUMERIA). */
+  protected readonly seccionesSinCategoria = computed(() => [
+    ...new Set(this.nuevos().filter((f) => !f.catDetectada).map((f) => f.seccion ?? 'Sin sección')),
+  ]);
+
+  // ── Encuadrar fotos ya cargadas ──
+  protected readonly totalFotos = computed(() => this.store.productos().reduce((s, p) => s + p.fotos.length, 0));
+  protected readonly encuadrando = signal(false);
+  protected readonly encuadradas = signal(0);
+
+  /**
+   * Pasa las fotos ya subidas por el mismo proceso que las nuevas: recorta el
+   * borde vacío y centra el producto, para que todos se vean del mismo tamaño.
+   */
+  protected async encuadrarFotos(): Promise<void> {
+    if (this.encuadrando()) return;
+    this.encuadrando.set(true);
+    this.encuadradas.set(0);
+    const db = this.store.db;
+    let fallas = 0;
+    for (const p of this.store.productos().filter((x) => x.fotos.length)) {
+      for (const f of p.fotos) {
+        try {
+          const res = await fetch(this.store.fotoUrl(f.path), { cache: 'no-store' });
+          if (!res.ok) throw new Error(String(res.status));
+          const blob = await aWebp(await res.blob());
+          const path = rutaFoto(p.id, nombreCompleto(p));
+          const up = await db.storage
+            .from('productos')
+            .upload(path, blob, { contentType: 'image/webp', cacheControl: '31536000', upsert: false });
+          if (up.error) throw up.error;
+          const upd = await db.from('producto_fotos').update({ path }).eq('id', f.id);
+          if (upd.error) {
+            await db.storage.from('productos').remove([path]);
+            throw upd.error;
+          }
+          await db.storage.from('productos').remove([f.path]);
+        } catch (e) {
+          console.error(e);
+          fallas++;
+        }
+        this.encuadradas.update((n) => n + 1);
+      }
+      await this.store.recargarProducto(p.id);
+    }
+    this.encuadrando.set(false);
+    if (fallas) this.toast.error(`No se pudieron encuadrar ${fallas} foto(s). Probá de nuevo.`);
+    else this.toast.ok('Fotos encuadradas: ya se ven todas del mismo tamaño');
+  }
 
   constructor() {
     void this.store.load();
@@ -58,42 +111,48 @@ export class Ajustes {
     return !!f.existente && f.costo !== null && f.costo !== f.existente.costo_usd;
   }
 
+  protected cambiaPasador(f: FilaImport): boolean {
+    return !!f.existente && f.pasador !== null && f.pasador !== f.existente.pasador_pct;
+  }
+
+  protected cambia(f: FilaImport): boolean {
+    return this.cambiaStock(f) || this.cambiaCosto(f) || this.cambiaPasador(f);
+  }
+
   protected async onArchivo(e: Event): Promise<void> {
     const input = e.target as HTMLInputElement;
-    const file = input.files?.[0];
+    const files = [...(input.files ?? [])];
     input.value = '';
-    if (!file) return;
+    if (!files.length) return;
     this.error.set(null);
     this.filas.set([]);
-    if (!/\.(csv|txt|tsv)$/i.test(file.name)) {
-      this.error.set('Subí el archivo .csv (en Google Sheets: Archivo › Descargar › Valores separados por comas).');
+    const malo = files.find((f) => !/\.(csv|txt|tsv)$/i.test(f.name));
+    if (malo) {
+      this.error.set(
+        `“${malo.name}” no es un CSV. En Google Sheets: Archivo › Descargar › Valores separados por comas (.csv), una vez por hoja.`,
+      );
       return;
     }
     await this.store.load();
     try {
-      this.filas.set(this.leer(await file.text()));
-      this.archivo.set(file.name);
+      const parciales: Parcial[][] = [];
+      for (const f of files) {
+        try {
+          parciales.push(leerArchivo(await f.text()));
+        } catch (err) {
+          throw new Error(`${f.name}: ${err instanceof Error ? err.message : 'no pudimos leerlo.'}`);
+        }
+      }
+      this.filas.set(this.combinar(parciales));
+      this.archivos.set(files.map((f) => f.name));
       if (!this.filas().length) this.error.set('No encontramos productos en el archivo.');
     } catch (err) {
       this.error.set(err instanceof Error ? err.message : 'No pudimos leer el archivo.');
     }
   }
 
-  private leer(texto: string): FilaImport[] {
-    const tabla = parsearCsv(texto);
-    const iHeader = tabla.findIndex((r) => r.some((c) => /^(producto|nombre|articulo|artículo|descripcion|descripción)/i.test(c.trim())));
-    if (iHeader === -1) {
-      throw new Error('No encontramos la columna “Producto”. Exportá la hoja LISTA DE PRECIOS con sus encabezados.');
-    }
-    const header = tabla[iHeader].map((c) => normalizar(c));
-    const col = (re: RegExp) => header.findIndex((h) => re.test(h));
-    const cProd = col(/^(producto|nombre|articulo|descripcion)/);
-    const cCat = col(/categ/);
-    const cStock = col(/^(stock|cant)/);
-    const cCosto = col(/(compra|costo)/);
-    if (cCosto === -1 && cStock === -1) {
-      throw new Error('No encontramos las columnas de stock ni de precio de compra.');
-    }
+  private combinar(archivos: Parcial[][]): FilaImport[] {
+    const unidos = unirParciales(archivos);
 
     const marcas = [...new Set(this.store.productos().map((p) => p.marca).filter((m): m is string => !!m))].sort(
       (a, b) => b.length - a.length,
@@ -105,36 +164,29 @@ export class Ajustes {
     }
     const cats = this.store.categorias();
 
-    const vistos = new Set<string>();
-    const filas: FilaImport[] = [];
-    for (const [i, r] of tabla.slice(iHeader + 1).entries()) {
-      const texto = (r[cProd] ?? '').trim();
-      if (!texto || /^total/i.test(texto)) continue;
-      const clave = normalizar(texto);
-      if (vistos.has(clave)) continue;
-      vistos.add(clave);
-
+    return unidos.map((p, i) => {
+      const clave = normalizar(p.texto);
       const marca = marcas.find((m) => clave.startsWith(normalizar(m) + ' ')) ?? null;
-      const nombre = marca ? texto.slice(marca.length).trim() : texto;
-      const catTxt = cCat >= 0 ? normalizar(r[cCat] ?? '') : '';
-      const cat = catTxt
-        ? cats.find((c) => normalizar(c.nombre) === catTxt || c.slug === catTxt || normalizar(c.nombre).includes(catTxt))
+      const nombre = marca ? p.texto.slice(marca.length).trim() : p.texto;
+      const sec = p.seccion ? normalizar(p.seccion) : '';
+      const cat = sec
+        ? cats.find((c) => normalizar(c.nombre) === sec || c.slug === sec || normalizar(c.nombre).includes(sec))
         : undefined;
-      const stockN = cStock >= 0 ? parsearNumero(r[cStock]) : null;
-      const costoN = cCosto >= 0 ? parsearNumero(r[cCosto]) : null;
       const existente = porNombre.get(clave) ?? null;
-      filas.push({
+      return {
         key: i,
-        texto,
+        texto: p.texto,
         marca,
         nombre,
+        seccion: p.seccion,
+        catDetectada: !!cat,
         categoriaId: cat?.id ?? existente?.categoria_id ?? null,
-        stock: stockN === null ? null : Math.max(0, Math.round(stockN)),
-        costo: costoN === null ? null : Math.max(0, Math.round(costoN * 100) / 100),
+        stock: p.stock,
+        costo: p.costo,
+        pasador: p.pasador,
         existente,
-      });
-    }
-    return filas;
+      };
+    });
   }
 
   protected setCategoria(f: FilaImport, e: Event): void {
@@ -142,15 +194,18 @@ export class Ajustes {
     this.filas.update((l) => l.map((x) => (x.key === f.key ? { ...x, categoriaId: id } : x)));
   }
 
-  protected setCategoriaDefault(e: Event): void {
+  /** Aplica una categoría a todos los productos nuevos de una sección (después se puede cambiar fila por fila). */
+  protected setCategoriaSeccion(seccion: string, e: Event): void {
     const id = Number((e.target as HTMLSelectElement).value) || null;
-    this.categoriaDefault.set(id);
-    if (id) this.filas.update((l) => l.map((x) => (!x.existente && !x.categoriaId ? { ...x, categoriaId: id } : x)));
+    if (!id) return;
+    this.filas.update((l) =>
+      l.map((x) => (!x.existente && !x.catDetectada && (x.seccion ?? 'Sin sección') === seccion ? { ...x, categoriaId: id } : x)),
+    );
   }
 
   protected descartar(): void {
     this.filas.set([]);
-    this.archivo.set(null);
+    this.archivos.set([]);
     this.error.set(null);
   }
 
@@ -159,15 +214,16 @@ export class Ajustes {
     this.importando.set(true);
     this.progreso.set(0);
     const db = this.store.db;
+    const pasadorDefault = this.store.config().pasador_pct;
     let creados = 0;
     let actualizados = 0;
     const errores: string[] = [];
-    const nota = `Importado de la planilla (${this.archivo() ?? 'CSV'})`;
+    const nota = `Importado de la planilla (${this.archivos().join(', ') || 'CSV'})`;
 
     for (const [i, f] of this.filas().entries()) {
       try {
         if (!f.existente) {
-          await this.store.crearProducto(
+          const id = await this.store.crearProducto(
             {
               categoria_id: f.categoriaId!,
               marca: f.marca,
@@ -182,11 +238,18 @@ export class Ajustes {
             f.costo ?? 0,
             f.stock ?? 0,
           );
+          if (f.pasador !== null && f.pasador !== pasadorDefault) {
+            const r = await db.from('producto_costos').update({ pasador_pct: f.pasador }).eq('producto_id', id);
+            if (r.error) throw r.error;
+          }
           creados++;
         } else {
           let cambio = false;
-          if (this.cambiaCosto(f)) {
-            const r = await db.from('producto_costos').update({ costo_usd: f.costo! }).eq('producto_id', f.existente.id);
+          const costos: { costo_usd?: number; pasador_pct?: number } = {};
+          if (this.cambiaCosto(f)) costos.costo_usd = f.costo!;
+          if (this.cambiaPasador(f)) costos.pasador_pct = f.pasador!;
+          if (Object.keys(costos).length) {
+            const r = await db.from('producto_costos').update(costos).eq('producto_id', f.existente.id);
             if (r.error) throw r.error;
             cambio = true;
           }

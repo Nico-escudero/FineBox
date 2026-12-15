@@ -46,7 +46,8 @@ const CATEGORIAS_SITIO = new Set<string>([
 
 /**
  * Catálogo desde la vista `catalogo_publico` con el cliente anon.
- * La vista nunca trae stock exacto, costos ni precios: solo estado_stock.
+ * La vista nunca trae costos: solo estado_stock, unidades disponibles (para
+ * el tope del carrito) y el precio minorista en pesos (null sin costo).
  */
 @Injectable()
 export class SupabaseProductsSource extends ProductsSource {
@@ -85,6 +86,8 @@ export class SupabaseProductsSource extends ProductsSource {
           foto: fotos.length ? this.sb.fotoUrl(fotos[0]) : undefined,
           descripcion: r.descripcion ?? undefined,
           ficha,
+          stock: r.stock_disponible ?? undefined,
+          precio: r.precio_ars != null && Number(r.precio_ars) > 0 ? Math.round(Number(r.precio_ars)) : undefined,
         } satisfies Product;
       });
   }

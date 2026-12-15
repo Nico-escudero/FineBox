@@ -53,6 +53,8 @@ const FICHA_KEYS = [
   'memoria',
   'almacenamiento',
   'pantalla',
+  'sabor',
+  'caladas',
 ] as const;
 type FichaKey = (typeof FICHA_KEYS)[number];
 
@@ -91,16 +93,39 @@ const FICHA_POR_CATEGORIA: Record<string, CampoFicha[]> = {
     { key: 'almacenamiento', label: 'Almacenamiento', placeholder: 'Ej.: 512 GB SSD' },
     { key: 'pantalla', label: 'Pantalla', placeholder: 'Ej.: 13,6" Liquid Retina' },
   ],
+  vapers: [
+    { key: 'sabor', label: 'Sabor', placeholder: 'Ej.: Sandía ice' },
+    { key: 'caladas', label: 'Caladas', placeholder: 'Ej.: 40.000' },
+    { key: 'bateria', label: 'Batería', placeholder: 'Ej.: Recargable USB-C' },
+  ],
 };
 
 const GENEROS = ['Femenino', 'Masculino', 'Unisex'];
-const TIPOS_BASE = ['Body splash', 'Crema corporal', 'Kit de regalo'];
+/** Tipos sugeridos por categoría (los perfumes usan género). */
+const TIPOS_POR_CATEGORIA: Record<string, string[]> = {
+  vs: ['Body splash', 'Crema corporal', 'Kit de regalo'],
+  celulares: ['Celular', 'Accesorio'],
+  parlantes: ['Parlante portátil', 'Auriculares', 'Accesorio'],
+  computadoras: ['Notebook', 'Tablet', 'Accesorio'],
+  vapers: ['Descartable', 'Recargable'],
+};
+
+/** Mascota de FineBox que se ve en la web cuando el producto no tiene foto. */
+const MASCOTA: Record<string, string> = {
+  arabes: 'mascota-perfumes-arabes',
+  disenador: 'mascota-perfumes-disenador',
+  vs: 'mascota-victorias-secret',
+  celulares: 'mascota-tecnologia',
+  parlantes: 'mascota-tecnologia',
+  computadoras: 'mascota-tecnologia',
+};
 const OTRO = 'Otro';
 
 const esPerfume = (slug: string) => slug === 'arabes' || slug === 'disenador';
 
 const ESTADO_WEB = (stock: number) =>
   stock > 2 ? 'Disponible' : stock > 0 ? 'Últimas unidades' : 'A pedido';
+const ESTADO_CLASE = (stock: number) => (stock > 2 ? 'disp' : stock > 0 ? 'ultimas' : 'pedido');
 
 // ── Validadores ─────────────────────────────────────────────
 
@@ -151,7 +176,6 @@ export class ProductForm {
   readonly guardado = output<string>();
 
   protected readonly fmt = formato;
-  protected readonly maxFotos = MAX_FOTOS;
   protected readonly uid = Math.random().toString(36).slice(2, 8);
 
   protected readonly form = this.fb.group({
@@ -196,11 +220,10 @@ export class ProductForm {
 
   protected readonly opcionesGeneroTipo = computed(() => {
     if (this.perfume()) return GENEROS;
-    const extra: string[] = [];
-    if (this.categoriaSlug() === 'parlantes') extra.push('Parlante portátil');
+    const base = TIPOS_POR_CATEGORIA[this.categoriaSlug()] ?? [];
     const actual = this.producto()?.tipo;
-    if (actual && !TIPOS_BASE.includes(actual) && !extra.includes(actual)) extra.push(actual);
-    return [...TIPOS_BASE, ...extra, OTRO];
+    const extra = actual && !base.includes(actual) && actual !== OTRO ? [actual] : [];
+    return [...base, ...extra, OTRO];
   });
 
   // ── Vista previa ──
@@ -209,6 +232,7 @@ export class ProductForm {
     const cfg = this.store.config();
     const costo = parsearNumero(v.costo_usd ?? '') ?? 0;
     const pasador = this.producto()?.pasador_pct ?? cfg.pasador_pct;
+    const pasadorArs = this.producto()?.pasador_ars ?? 0;
     const stock = this.producto()?.stock ?? (Number(v.stock_inicial) || 0);
     const tag = this.tipoFinal() ?? this.generoFinal() ?? (v.categoria_id ? this.store.categoriaNombre(v.categoria_id) : null);
     return {
@@ -217,10 +241,12 @@ export class ProductForm {
       tag,
       presentacion: v.presentacion?.trim() || null,
       estado: ESTADO_WEB(stock),
+      estadoClase: ESTADO_CLASE(stock),
+      mascota: `img/${MASCOTA[this.categoriaSlug()] ?? 'mascota-importados'}.webp`,
       visible: v.visible_en_web ?? true,
       foto: this.fotos()[0]?.url ?? null,
       costo,
-      precios: costo > 0 ? calcularPrecios(costo, pasador, cfg) : null,
+      precios: costo > 0 ? calcularPrecios(costo, pasador, cfg, pasadorArs) : null,
     };
   });
 
@@ -235,16 +261,6 @@ export class ProductForm {
           this.ultimoId = p?.id;
           this.forzarRecarga = false;
           this.cargar(p);
-        }
-      });
-    });
-    // Las categorías llegan después del primer render: elegir una por defecto.
-    effect(() => {
-      const cats = this.store.categorias();
-      untracked(() => {
-        const c = this.form.controls.categoria_id;
-        if (!this.producto() && c.value === null && cats.length) {
-          c.setValue(cats.find((x) => x.slug === 'arabes')?.id ?? cats[0].id);
         }
       });
     });
@@ -263,10 +279,8 @@ export class ProductForm {
     this.liberarUrls(this.fotos());
     this.intentoGuardar.set(false);
     if (!p) {
-      this.form.reset({
-        categoria_id: this.store.categorias().find((c) => c.slug === 'arabes')?.id ?? null,
-        visible_en_web: true,
-      });
+      // Sin categoría por defecto: la ficha técnica aparece cuando se elige.
+      this.form.reset({ categoria_id: null, visible_en_web: true });
       this.fotos.set([]);
       return;
     }
@@ -343,24 +357,20 @@ export class ProductForm {
   }
 
   private async agregarFotos(lista: FileList): Promise<void> {
-    const libres = MAX_FOTOS - this.fotos().length;
-    if (libres <= 0) {
-      this.toast.error(`Máximo ${MAX_FOTOS} fotos por producto.`);
-      return;
-    }
     const archivos = Array.from(lista);
     const validos = archivos.filter((f) => TIPOS_FOTO.includes(f.type));
     if (validos.length < archivos.length) this.toast.error('Solo fotos JPG, PNG o WEBP.');
-    if (validos.length > libres) this.toast.error(`Entraron ${libres} de ${validos.length}: máximo ${MAX_FOTOS} fotos.`);
+    if (!validos.length) return;
+    // Una sola foto por producto: la nueva reemplaza a la anterior.
+    if (validos.length > MAX_FOTOS) this.toast.error(`Se usa una sola foto por producto: quedó “${validos[0].name}”.`);
     this.procesandoFotos.set(true);
     try {
-      for (const f of validos.slice(0, libres)) {
+      for (const f of validos.slice(0, MAX_FOTOS)) {
         try {
           const blob = await aWebp(f);
-          this.fotos.update((l) => [
-            ...l,
-            { key: crypto.randomUUID(), url: URL.createObjectURL(blob), nombre: f.name, blob },
-          ]);
+          const nueva = { key: crypto.randomUUID(), url: URL.createObjectURL(blob), nombre: f.name, blob };
+          this.liberarUrls(this.fotos());
+          this.fotos.set([nueva]);
         } catch {
           this.toast.error(`No se pudo procesar “${f.name}”.`);
         }

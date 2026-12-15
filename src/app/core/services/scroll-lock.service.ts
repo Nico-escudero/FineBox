@@ -12,7 +12,10 @@ export class ScrollLockService {
     const body = this.doc.body;
     const gap = window.innerWidth - this.doc.documentElement.clientWidth;
     if (gap > 0) body.style.paddingRight = `${gap}px`;
-    body.classList.add('is-locked');
+    // En <html>, no en <body>: si el body pasa a tener overflow propio se vuelve
+    // el contenedor del scroll y los elementos sticky (barra lateral del panel)
+    // saltan de lugar.
+    this.doc.documentElement.classList.add('is-locked');
   }
 
   unlock(): void {
@@ -20,7 +23,7 @@ export class ScrollLockService {
     this.count -= 1;
     if (this.count > 0) return;
     const body = this.doc.body;
-    body.classList.remove('is-locked');
+    this.doc.documentElement.classList.remove('is-locked');
     body.style.paddingRight = '';
   }
 }

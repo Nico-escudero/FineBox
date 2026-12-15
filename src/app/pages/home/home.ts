@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Cart } from '../../components/cart/cart';
 import { Catalog } from '../../components/catalog/catalog';
 import { Categories } from '../../components/categories/categories';
 import { Footer } from '../../components/footer/footer';
@@ -25,6 +26,7 @@ import { WhatsappHelper } from '../../components/whatsapp-helper/whatsapp-helper
     PaymentsShowroom,
     Footer,
     WhatsappHelper,
+    Cart,
   ],
   templateUrl: './home.html',
   styleUrl: './home.scss',

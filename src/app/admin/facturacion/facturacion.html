@@ -1,0 +1,325 @@
+<div class="fac">
+  <!-- ───────── Editor ───────── -->
+  <section class="panel ed no-print" aria-labelledby="ed-tit">
+    @if (vista(); as v) {
+      <div class="ph">
+        <div>
+          <h2 id="ed-tit">Nota N° {{ numero(v.numero) }}</h2>
+          <p>
+            Guardada el {{ fechaHora(v.created_at) }}
+            @if (v.descuenta_stock) {
+              · descontada del stock
+            } @else {
+              · sin tocar el stock
+            }
+          </p>
+        </div>
+      </div>
+      <div class="ed-bd">
+        <p class="note" style="margin: 0">
+          Las notas guardadas no cambian: conservan los precios y el dólar del día en que se hicieron.
+        </p>
+        <div class="ed-acc">
+          <button type="button" class="btn b-or" (click)="imprimir()">
+            <ad-icon name="imprimir" />
+            Imprimir o guardar PDF
+          </button>
+          <button type="button" class="btn b-line" (click)="volverAlBorrador()">
+            <ad-icon name="cargar" />
+            {{ lineas().length ? 'Volver a la nota en curso' : 'Nueva nota' }}
+          </button>
+        </div>
+      </div>
+    } @else {
+      <div class="ph">
+        <div>
+          <h2 id="ed-tit">Nueva nota</h2>
+          <p>Elegí la lista, sumá productos y guardala o imprimila.</p>
+        </div>
+        @if (lineas().length) {
+          <button type="button" class="btn b-line ph-btn" (click)="vaciar()">Vaciar</button>
+        }
+      </div>
+
+      <div class="ed-bd">
+        <div class="fl">
+          <span class="lbl" id="lbl-tipo">Tipo de venta</span>
+          <div class="seg seg-full" role="radiogroup" aria-labelledby="lbl-tipo">
+            @for (t of tipos; track t.id) {
+              <button type="button" role="radio" [attr.aria-checked]="tipo() === t.id" [class.on]="tipo() === t.id" (click)="setTipo(t.id)">
+                {{ t.label }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="ed-row">
+          <div class="fl">
+            <span class="lbl" id="lbl-mon">Moneda</span>
+            <div class="seg seg-full" role="radiogroup" aria-labelledby="lbl-mon">
+              @for (m of monedas; track m.id) {
+                <button type="button" role="radio" [attr.aria-checked]="moneda() === m.id" [class.on]="moneda() === m.id" (click)="setMoneda(m.id)">
+                  {{ m.label }}
+                </button>
+              }
+            </div>
+          </div>
+          <div class="fl">
+            <label for="fac-cliente">Cliente <span class="opc">(opcional)</span></label>
+            <input
+              id="fac-cliente"
+              class="inp"
+              type="text"
+              autocomplete="off"
+              maxlength="80"
+              placeholder="Nombre o comercio"
+              [value]="cliente()"
+              (input)="onCliente($event)"
+            />
+          </div>
+        </div>
+
+        <div class="fl busca">
+          <label for="fac-buscar">Agregar producto</label>
+          <div class="srch">
+            <ad-icon name="buscar" />
+            <input
+              #buscador
+              id="fac-buscar"
+              type="search"
+              autocomplete="off"
+              placeholder="Buscá por nombre, marca o categoría"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-controls="fac-res"
+              [attr.aria-expanded]="resultados().length > 0"
+              [attr.aria-activedescendant]="resultados().length ? 'fac-op-' + activo() : null"
+              (input)="onBuscar($event)"
+              (keydown)="onTeclaBuscar($event)"
+            />
+          </div>
+          @if (resultados().length) {
+            <ul class="res" id="fac-res" role="listbox" aria-label="Productos encontrados">
+              @for (p of resultados(); track p.id; let i = $index) {
+                <li
+                  role="option"
+                  [id]="'fac-op-' + i"
+                  [attr.aria-selected]="i === activo()"
+                  [class.on]="i === activo()"
+                  (mousedown)="$event.preventDefault()"
+                  (click)="agregar(p)"
+                  (mouseenter)="activo.set(i)"
+                >
+                  <span class="res-n">
+                    {{ nombre(p) }}
+                    <small>{{ categoria(p) }} · stock {{ p.stock }}</small>
+                  </span>
+                  @if (p.costo_usd === 0) {
+                    <span class="chip c-out">Sin costo</span>
+                  } @else {
+                    <b class="num">{{ dinero(precioDe(p), moneda()) }}</b>
+                  }
+                </li>
+              }
+            </ul>
+          } @else if (busqueda()) {
+            <p class="res-vacio" role="status">No hay productos con “{{ busqueda() }}”.</p>
+          }
+        </div>
+
+        @if (renglones().length) {
+          <ul class="lns" aria-label="Productos de la nota">
+            @for (r of renglones(); track r.l.key) {
+              <li class="ln" [class.mal]="r.sinCosto || (descontar() && r.faltaStock)">
+                <div class="ln-n">
+                  <b>{{ nombre(r.p) }}</b>
+                  <small class="num">
+                    {{ dinero(r.precio, moneda()) }} c/u
+                    @if (r.sinCosto) {
+                      · <span class="txt-bad">sin costo cargado</span>
+                    } @else if (descontar() && r.faltaStock) {
+                      · <span class="txt-bad">hay {{ r.p.stock }} en stock</span>
+                    }
+                  </small>
+                </div>
+                <div class="step ln-q">
+                  <button type="button" [disabled]="r.l.cantidad <= 1" (click)="cambiarCantidad(r.l, r.l.cantidad - 1)" [attr.aria-label]="'Restar uno de ' + nombre(r.p)">−</button>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    class="num"
+                    [value]="r.l.cantidad"
+                    (change)="onCantidad(r.l, $event)"
+                    [attr.aria-label]="'Cantidad de ' + nombre(r.p)"
+                  />
+                  <button type="button" (click)="cambiarCantidad(r.l, r.l.cantidad + 1)" [attr.aria-label]="'Sumar uno de ' + nombre(r.p)">+</button>
+                </div>
+                <b class="ln-i num">{{ dinero(r.importe, moneda()) }}</b>
+                <button type="button" class="ico-btn ln-x" (click)="quitar(r.l)" [attr.aria-label]="'Quitar ' + nombre(r.p)">
+                  <ad-icon name="basura" />
+                </button>
+              </li>
+            }
+          </ul>
+
+          <div class="ed-tot">
+            <span>{{ unidades() }} {{ unidades() === 1 ? 'unidad' : 'unidades' }}</span>
+            <b class="num">{{ dinero(total(), moneda()) }}</b>
+          </div>
+        } @else {
+          <div class="ed-vacio">
+            <ad-icon name="factura" />
+            <p>Todavía no hay productos. Buscalos arriba y tocá Enter para sumarlos.</p>
+          </div>
+        }
+
+        <label class="chk">
+          <input type="checkbox" [checked]="descontar()" (change)="onDescontar($event)" />
+          <span>
+            <b>Descontar del stock al guardar</b>
+            <small>Se registra como venta en el historial de cada producto.</small>
+          </span>
+        </label>
+
+        @if (conSinCosto().length) {
+          <p class="errmsg" role="alert" style="margin: 0">
+            Cargá el costo de {{ conSinCosto().length === 1 ? 'este producto' : 'estos productos' }} en Precios para poder guardar la nota.
+          </p>
+        } @else if (conFaltaStock().length) {
+          <p class="errmsg" role="alert" style="margin: 0">
+            No alcanza el stock de {{ conFaltaStock().length === 1 ? 'un producto' : conFaltaStock().length + ' productos' }}.
+            Bajá la cantidad o destildá “Descontar del stock”.
+          </p>
+        }
+
+        <div class="ed-acc">
+          <button type="button" class="btn b-or" [disabled]="!puedeGuardar()" (click)="guardar()">
+            <ad-icon name="check" />
+            {{ guardando() ? 'Guardando…' : 'Guardar nota' }}
+          </button>
+          <button type="button" class="btn b-line" [disabled]="!renglones().length" (click)="imprimir()">
+            <ad-icon name="imprimir" />
+            Imprimir sin guardar
+          </button>
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- ───────── Documento (lo que se imprime) ───────── -->
+  <div class="mesa">
+    @let d = doc();
+    <article class="doc" aria-label="Vista previa de la nota">
+      @if (!d.numero) {
+        <span class="borrador no-print">Borrador · todavía no se guardó</span>
+      }
+      <header class="doc-hd">
+        <img src="img/logo-finebox-negro.png" alt="FineBox Tandil" width="150" height="62" />
+        <div class="doc-tit">
+          <h2>Nota de gastos</h2>
+          <dl>
+            @if (d.numero) {
+              <div><dt>N°</dt><dd class="num">{{ numero(d.numero) }}</dd></div>
+            }
+            <div><dt>Fecha</dt><dd class="num">{{ fecha(d.fecha) }}</dd></div>
+          </dl>
+        </div>
+      </header>
+
+      <dl class="doc-meta">
+        <div>
+          <dt>Cliente</dt>
+          <dd>{{ d.cliente ?? 'Consumidor final' }}</dd>
+        </div>
+        <div>
+          <dt>Tipo de venta</dt>
+          <dd>{{ tipoLabel(d.tipo) }}</dd>
+        </div>
+        <div>
+          <dt>Moneda</dt>
+          <dd>
+            {{ d.moneda === 'USD' ? 'Dólares (USD)' : 'Pesos (ARS)' }}
+            @if (d.moneda === 'ARS') {
+              <small class="num">Dólar {{ fmt.ars(d.dolar) }}</small>
+            }
+          </dd>
+        </div>
+      </dl>
+
+      <table class="doc-tb">
+        <thead>
+          <tr>
+            <th scope="col">Producto</th>
+            <th scope="col" class="r">Cant.</th>
+            <th scope="col" class="r">Precio unit.</th>
+            <th scope="col" class="r">Importe</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (it of d.items; track $index) {
+            <tr>
+              <td>
+                {{ it.descripcion }}
+                <small>{{ it.categoria }}</small>
+              </td>
+              <td class="r num">{{ it.cantidad }}</td>
+              <td class="r num">{{ dinero(it.precio, d.moneda) }}</td>
+              <td class="r num">{{ dinero(it.importe, d.moneda) }}</td>
+            </tr>
+          } @empty {
+            <tr class="doc-vacio">
+              <td colspan="4">Los productos que sumes aparecen acá.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <div class="doc-tot">
+        <span>Total</span>
+        <b class="num">{{ dinero(d.total, d.moneda) }}</b>
+      </div>
+
+      <footer class="doc-ft">
+        <div>
+          <b>FineBox Tandil</b>
+          <span>7000 Tandil, Buenos Aires</span>
+        </div>
+        <div>
+          <span>WhatsApp {{ wa.numeroVisible }}</span>
+          <span>Instagram @fineboxtandil</span>
+        </div>
+        <p>Gracias por tu compra · Documento no válido como factura</p>
+      </footer>
+    </article>
+  </div>
+
+  <!-- ───────── Historial ───────── -->
+  <section class="panel hist no-print" aria-labelledby="hist-tit">
+    <div class="ph">
+      <div>
+        <h2 id="hist-tit">Notas guardadas</h2>
+        <p>Las últimas 50. Tocá una para verla o reimprimirla.</p>
+      </div>
+    </div>
+    @if (cargandoHistorial()) {
+      <p class="note" style="margin: 16px 20px">Cargando…</p>
+    } @else if (!historial().length) {
+      <p class="note" style="margin: 16px 20px">Todavía no guardaste ninguna nota.</p>
+    } @else {
+      <ul class="hl">
+        @for (n of historial(); track n.id) {
+          <li>
+            <button type="button" class="hl-btn" [class.on]="vista()?.id === n.id" (click)="ver(n)">
+              <span class="hl-n num">N° {{ numero(n.numero) }}</span>
+              <span class="hl-c">
+                {{ n.cliente ?? 'Consumidor final' }}
+                <small>{{ fechaCorta(n.created_at) }} · {{ tipoLabel(n.tipo_venta) }}</small>
+              </span>
+              <b class="num">{{ dinero(n.total, $any(n.moneda)) }}</b>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>

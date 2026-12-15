@@ -32,8 +32,8 @@
   display: block;
   width: 122px;
   height: 112px;
-  overflow: hidden;
-  border-radius: 12px 12px 0 0;
+  /* Sin overflow: hidden, para que al inclinarse no se corte. Mientras está
+     escondida queda debajo del borde de la pantalla, que ya la tapa. */
   cursor: pointer;
 
   img {

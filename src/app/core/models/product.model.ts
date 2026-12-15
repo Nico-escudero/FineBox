@@ -10,7 +10,7 @@ export interface Product {
   genero?: Genero;
   /** Subtipo libre: 'Body splash', 'Crema corporal', 'Kit', etc. */
   tipo?: string;
-  /** Stock exacto: solo existe en el catálogo local. Supabase nunca lo expone al público. */
+  /** Unidades disponibles. El carrito no deja pedir más que esto. */
   stock?: number;
   /** Estado público del stock (viene de la vista catalogo_publico). */
   estado?: StockEstado;
@@ -18,6 +18,29 @@ export interface Product {
   foto?: string;
   descripcion?: string;
   ficha?: Record<string, string>;
+  /** Precio minorista en pesos (redondeado). Sin precio: se consulta por WhatsApp. */
+  precio?: number;
+}
+
+/** Mascota de FineBox (la cajita) para productos sin foto. */
+const MASCOTA: Record<Categoria, string> = {
+  arabes: 'mascota-perfumes-arabes',
+  disenador: 'mascota-perfumes-disenador',
+  vs: 'mascota-victorias-secret',
+  celulares: 'mascota-tecnologia',
+  parlantes: 'mascota-tecnologia',
+  computadoras: 'mascota-tecnologia',
+};
+
+export function mascotaDe(c: Categoria | undefined): string {
+  return `img/${(c && MASCOTA[c]) ?? 'mascota-importados'}.webp`;
+}
+
+const fmtPesos = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 });
+
+/** $ 165.178 */
+export function pesos(n: number): string {
+  return `$ ${fmtPesos.format(n)}`;
 }
 
 /** Filtro de categoría del catálogo. 'tecnologia' agrupa celulares, parlantes y computadoras. */

@@ -32,26 +32,37 @@
           <th scope="col">Stock</th>
           <th scope="col">Estado</th>
           <th scope="col">En la web</th>
+          <th scope="col" class="r"><span class="sr">Acciones</span></th>
         </tr>
       </thead>
       <tbody>
         @if (store.loading() && !store.productos().length) {
           @for (i of [1, 2, 3, 4, 5]; track i) {
             <tr aria-hidden="true">
-              <td class="pn"><span class="sk" style="width: 70%"></span></td>
+              <td class="pn">
+                <div class="pn-row"><span class="sk pn-foto"></span><span class="sk" style="width: 70%"></span></div>
+              </td>
               <td class="cat"><span class="sk" style="width: 80px"></span></td>
               <td><span class="sk" style="width: 120px; height: 36px"></span></td>
               <td><span class="sk" style="width: 90px; height: 24px; border-radius: 999px"></span></td>
               <td><span class="sk" style="width: 80px"></span></td>
+              <td></td>
             </tr>
           }
         } @else {
-          @for (p of filtrados(); track p.id) {
+          @for (p of visibles(); track p.id) {
             <tr>
               <td class="pn">
-                <button type="button" class="pn-btn" (click)="abrir(p)" [attr.aria-label]="'Editar ' + nombre(p)">
-                  {{ nombre(p) }}
-                </button>
+                <div class="pn-row">
+                  @if (foto(p); as src) {
+                    <img class="pn-foto" [src]="src" alt="" loading="lazy" decoding="async" width="44" height="44" />
+                  } @else {
+                    <span class="pn-foto vacia" aria-hidden="true"><ad-icon name="foto" /></span>
+                  }
+                  <button type="button" class="pn-btn" (click)="abrir(p)" [attr.aria-label]="'Editar ' + nombre(p)">
+                    {{ nombre(p) }}
+                  </button>
+                </div>
               </td>
               <td class="cat">{{ store.categoriaNombre(p.categoria_id) }}</td>
               <td>
@@ -76,10 +87,25 @@
                   {{ p.visible_en_web ? 'Visible' : 'Oculto' }}
                 </label>
               </td>
+              <td class="r acc">
+                @if (borrandoId() === p.id) {
+                  <div class="del-conf" role="group" [attr.aria-label]="'Confirmar eliminar ' + nombre(p)">
+                    <span>¿Eliminar?</span>
+                    <button type="button" class="btn b-line del-sm" (click)="borrandoId.set(null)">No</button>
+                    <button type="button" class="btn b-bad-solid del-sm" [disabled]="eliminando()" (click)="eliminar(p)">
+                      {{ eliminando() ? 'Eliminando…' : 'Sí' }}
+                    </button>
+                  </div>
+                } @else {
+                  <button type="button" class="del-btn" (click)="borrandoId.set(p.id)" [attr.aria-label]="'Eliminar ' + nombre(p)" title="Eliminar">
+                    <ad-icon name="basura" />
+                  </button>
+                }
+              </td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="5" class="emptyrow" style="grid-column: 1 / -1">
+              <td colspan="6" class="emptyrow" style="grid-column: 1 / -1">
                 {{ query() ? 'No encontramos “' + query() + '”.' : 'No hay productos con este filtro.' }}
               </td>
             </tr>
@@ -88,6 +114,8 @@
       </tbody>
     </table>
   </div>
+
+  <ad-paginador [total]="filtrados().length" [(pagina)]="pagina" />
 
   <div class="tfoot">
     <span class="num">{{ filtrados().length }} de {{ store.productos().length }} productos</span>

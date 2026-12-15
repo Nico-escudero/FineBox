@@ -43,6 +43,15 @@ export const ADMIN_ROUTES: Routes = [
             loadComponent: () => import('./precios/precios').then((m) => m.PreciosPage),
           },
           {
+            path: 'facturacion',
+            title: 'Facturación · Panel FineBox',
+            data: {
+              titulo: 'Facturación',
+              bajada: 'Armá la nota, imprimila o guardala en PDF. Si querés, descuenta el stock.',
+            },
+            loadComponent: () => import('./facturacion/facturacion').then((m) => m.Facturacion),
+          },
+          {
             path: 'cargar',
             title: 'Cargar producto · Panel FineBox',
             data: {

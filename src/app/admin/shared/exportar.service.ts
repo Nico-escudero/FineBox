@@ -20,6 +20,7 @@ export class ExportarService {
         'Stock',
         'Precio de compra (USD)',
         'Pasador %',
+        'Pasador fijo ($)',
         'Precio con pasador (USD)',
         'Mayorista ext. (USD)',
         'Mayorista (USD)',
@@ -36,7 +37,7 @@ export class ExportarService {
         nombreCompleto(a).localeCompare(nombreCompleto(b), 'es'),
     );
     for (const p of productos) {
-      const pr = calcularPrecios(p.costo_usd, p.pasador_pct, cfg);
+      const pr = calcularPrecios(p.costo_usd, p.pasador_pct, cfg, p.pasador_ars);
       const sinCosto = p.costo_usd === 0;
       filas.push([
         nombreCompleto(p),
@@ -44,6 +45,7 @@ export class ExportarService {
         p.stock,
         p.costo_usd,
         p.pasador_pct,
+        p.pasador_ars,
         sinCosto ? null : pr.base_usd,
         sinCosto ? null : pr.mayorista_ext_usd,
         sinCosto ? null : pr.mayorista_usd,

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   AdminStore,
@@ -9,13 +9,14 @@ import {
 } from '../shared/admin-store.service';
 import { normalizar } from '../shared/csv';
 import { Icon } from '../shared/icon';
+import { Paginador, paginar } from '../shared/paginador';
 import { ProductDrawer } from './product-drawer';
 
 type Filtro = 'todos' | 'ultimas' | 'sin-stock';
 
 @Component({
   selector: 'ad-stock',
-  imports: [Icon, ProductDrawer],
+  imports: [Icon, ProductDrawer, Paginador],
   templateUrl: './stock.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -30,6 +31,10 @@ export class Stock {
   protected readonly categoria = signal<number | 0>(0);
   protected readonly seg = signal<Filtro>('todos');
   protected readonly editandoId = signal<string | null>(null);
+  protected readonly pagina = signal(1);
+  /** Fila que está pidiendo confirmación para eliminar. */
+  protected readonly borrandoId = signal<string | null>(null);
+  protected readonly eliminando = signal(false);
   protected readonly estadoLabel = ESTADO_LABEL;
   protected readonly estado = estadoStock;
   protected readonly nombre = nombreCompleto;
@@ -51,6 +56,8 @@ export class Stock {
       .filter((p) => !q || normalizar(`${p.marca ?? ''} ${p.nombre} ${this.store.categoriaNombre(p.categoria_id)}`).includes(q));
   });
 
+  protected readonly visibles = computed(() => paginar(this.filtrados(), this.pagina()));
+
   protected readonly editando = computed(() => {
     const id = this.editandoId();
     return id ? (this.store.productos().find((p) => p.id === id) ?? null) : null;
@@ -59,22 +66,32 @@ export class Stock {
   constructor() {
     effect(() => {
       const f = this.filtro();
-      if (f === 'sin-stock' || f === 'ultimas') this.seg.set(f);
+      if (f === 'sin-stock' || f === 'ultimas') {
+        this.seg.set(f);
+        untracked(() => this.pagina.set(1));
+      }
     });
   }
 
   protected setSeg(f: Filtro): void {
     this.seg.set(f);
+    this.pagina.set(1);
     // La URL refleja el filtro, así "Ver lo que falta" y volver atrás funcionan.
     void this.router.navigate([], { queryParams: { filtro: f === 'todos' ? null : f }, replaceUrl: true });
   }
 
   protected onQuery(e: Event): void {
     this.query.set((e.target as HTMLInputElement).value);
+    this.pagina.set(1);
   }
 
   protected onCategoria(e: Event): void {
     this.categoria.set(Number((e.target as HTMLSelectElement).value));
+    this.pagina.set(1);
+  }
+
+  protected foto(p: ProductoAdmin): string | null {
+    return p.fotos.length ? this.store.fotoUrl(p.fotos[0].path) : null;
   }
 
   protected mover(p: ProductoAdmin, delta: 1 | -1): void {
@@ -83,6 +100,13 @@ export class Stock {
 
   protected onVisible(p: ProductoAdmin, e: Event): void {
     void this.store.setVisible(p.id, (e.target as HTMLInputElement).checked);
+  }
+
+  protected async eliminar(p: ProductoAdmin): Promise<void> {
+    this.eliminando.set(true);
+    await this.store.eliminarProducto(p.id);
+    this.eliminando.set(false);
+    this.borrandoId.set(null);
   }
 
   protected abrir(p: ProductoAdmin): void {

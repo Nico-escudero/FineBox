@@ -10,19 +10,41 @@
     <span class="cbody">
       <span class="brand">{{ product().marca }}</span>
       <span class="pname">{{ product().nombre }}</span>
+      @if (precio(); as pr) {
+        <span class="price num">{{ pr }}</span>
+      } @else {
+        <span class="price none">Precio por WhatsApp</span>
+      }
     </span>
   </button>
   <div class="cft">
     <span class="stk" [class]="'stk-' + estado()"><i aria-hidden="true"></i>{{ estadoLabel() }}</span>
-    <a
-      class="btn-sm"
-      [href]="waLink()"
-      target="_blank"
-      rel="noopener"
-      [attr.aria-label]="'Consultar por WhatsApp: ' + product().marca + ' ' + product().nombre"
+    <button
+      type="button"
+      class="add"
+      [class.ok]="agregado()"
+      [disabled]="sinStock() || (completo() && !agregado())"
+      (click)="agregar()"
+      [attr.aria-label]="
+        sinStock()
+          ? 'Sin stock: ' + product().nombre
+          : completo()
+            ? 'Ya tenés todas las unidades en el carrito: ' + product().nombre
+            : 'Agregar al carrito: ' + product().marca + ' ' + product().nombre
+      "
     >
-      Consultar
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-    </a>
+      @if (sinStock()) {
+        Sin stock
+      } @else if (agregado()) {
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        Agregado
+      } @else if (completo()) {
+        En el carrito
+      } @else {
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
+        Agregar
+      }
+    </button>
+    <span class="sr" aria-live="polite">{{ agregado() ? 'Agregado al carrito' : '' }}</span>
   </div>
 </article>

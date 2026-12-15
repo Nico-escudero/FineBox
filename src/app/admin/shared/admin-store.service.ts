@@ -5,6 +5,25 @@ import { ConfigPrecios } from './precios';
 import { ToastService } from './toast.service';
 
 export type Categoria = Tables<'categorias'>;
+
+/** Pasador del catálogo: % sobre el costo o monto fijo en pesos por unidad. */
+export interface Pasador {
+  id: number;
+  nombre: string;
+  tipo: 'pct' | 'ars';
+  valor: number;
+}
+
+/** Pasador aplicado a un producto. Uno de los dos va en 0. */
+export interface PasadorProducto {
+  pct: number;
+  ars: number;
+}
+
+export function nombrePasador(p: { tipo: 'pct' | 'ars'; valor: number }): string {
+  const n = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2 }).format(p.valor);
+  return p.tipo === 'pct' ? `${n} %` : `$${n} fijo`;
+}
 export type Motivo = 'venta' | 'reposicion' | 'ajuste' | 'carga_inicial';
 
 export interface FotoAdmin {
@@ -29,6 +48,7 @@ export interface ProductoAdmin {
   destacado: boolean;
   costo_usd: number;
   pasador_pct: number;
+  pasador_ars: number;
   fotos: FotoAdmin[];
 }
 
@@ -64,7 +84,7 @@ export function nombreCompleto(p: { marca: string | null; nombre: string }): str
 }
 
 const SELECT_PRODUCTO =
-  'id, categoria_id, marca, nombre, genero, tipo, presentacion, descripcion, ficha_tecnica, stock, visible_en_web, destacado, producto_costos(costo_usd, pasador_pct), producto_fotos(id, path, orden, alt)';
+  'id, categoria_id, marca, nombre, genero, tipo, presentacion, descripcion, ficha_tecnica, stock, visible_en_web, destacado, producto_costos(costo_usd, pasador_pct, pasador_ars), producto_fotos(id, path, orden, alt)';
 
 type FilaProducto = {
   id: string;
@@ -79,7 +99,7 @@ type FilaProducto = {
   stock: number;
   visible_en_web: boolean;
   destacado: boolean;
-  producto_costos: { costo_usd: number; pasador_pct: number } | null;
+  producto_costos: { costo_usd: number; pasador_pct: number; pasador_ars: number } | null;
   producto_fotos: FotoAdmin[];
 };
 
@@ -103,8 +123,14 @@ function mapProducto(r: FilaProducto): ProductoAdmin {
     destacado: r.destacado,
     costo_usd: Number(r.producto_costos?.costo_usd ?? 0),
     pasador_pct: Number(r.producto_costos?.pasador_pct ?? 15),
+    pasador_ars: Number(r.producto_costos?.pasador_ars ?? 0),
     fotos: [...(r.producto_fotos ?? [])].sort((a, b) => a.orden - b.orden),
   };
+}
+
+function ordenarPasadores(l: Pasador[]): Pasador[] {
+  // Primero los porcentajes (de mayor a menor), después los montos fijos.
+  return l.sort((a, b) => (a.tipo === b.tipo ? b.valor - a.valor : a.tipo === 'pct' ? -1 : 1));
 }
 
 function ordenar(l: ProductoAdmin[]): ProductoAdmin[] {
@@ -131,6 +157,7 @@ export class AdminStore {
   readonly categorias = signal<Categoria[]>([]);
   readonly productos = signal<ProductoAdmin[]>([]);
   readonly config = signal<ConfigPrecios>(CONFIG_DEFAULT);
+  readonly pasadores = signal<Pasador[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   private loaded = false;
@@ -180,6 +207,7 @@ export class AdminStore {
         });
       }
       this.loaded = true;
+      void this.cargarPasadores();
     } catch (e) {
       console.error(e);
       this.error.set(mensajeError(e, 'No pudimos cargar los datos del panel.'));
@@ -262,6 +290,63 @@ export class AdminStore {
     return true;
   }
 
+  // ── Pasadores ──────────────────────────────────────────────
+
+  async cargarPasadores(): Promise<void> {
+    const { data, error } = await this.db.from('pasadores').select('id, nombre, tipo, valor');
+    if (error) {
+      console.warn('No se pudieron cargar los pasadores', error);
+      return;
+    }
+    this.pasadores.set(ordenarPasadores(data.map((r) => ({ ...r, tipo: r.tipo as Pasador['tipo'], valor: Number(r.valor) }))));
+  }
+
+  async crearPasador(tipo: Pasador['tipo'], valor: number): Promise<boolean> {
+    if (this.pasadores().some((x) => x.tipo === tipo && x.valor === valor)) {
+      this.toast.error(`Ya existe el pasador ${nombrePasador({ tipo, valor })}.`);
+      return false;
+    }
+    const nombre = nombrePasador({ tipo, valor });
+    const { data, error } = await this.db.from('pasadores').insert({ nombre, tipo, valor }).select('id').single();
+    if (error) {
+      this.toast.error(mensajeError(error, 'No se pudo crear el pasador.'));
+      return false;
+    }
+    this.pasadores.update((l) => ordenarPasadores([...l, { id: data.id, nombre, tipo, valor }]));
+    this.toast.ok(`Pasador ${nombre} agregado`);
+    return true;
+  }
+
+  /** Lo saca del catálogo. Los productos que ya lo usan conservan su valor. */
+  async eliminarPasador(id: number): Promise<boolean> {
+    const pas = this.pasadores().find((x) => x.id === id);
+    const { error } = await this.db.from('pasadores').delete().eq('id', id);
+    if (error) {
+      this.toast.error(mensajeError(error, 'No se pudo eliminar el pasador.'));
+      return false;
+    }
+    this.pasadores.update((l) => l.filter((x) => x.id !== id));
+    this.toast.ok(`Pasador ${pas?.nombre ?? ''} eliminado`);
+    return true;
+  }
+
+  /** Pasador propio de un producto (15 %, 5 %, $3.000 fijo…). Optimista. */
+  async setPasador(id: string, pasador: PasadorProducto): Promise<boolean> {
+    const p = this.productos().find((x) => x.id === id);
+    if (!p) return false;
+    const antes = { pasador_pct: p.pasador_pct, pasador_ars: p.pasador_ars };
+    const nuevo = { pasador_pct: pasador.pct, pasador_ars: pasador.ars };
+    this.patch(id, nuevo);
+    const { error } = await this.db.from('producto_costos').update(nuevo).eq('producto_id', id);
+    if (error) {
+      this.patch(id, antes);
+      this.toast.error(mensajeError(error, 'No se pudo guardar el pasador.'));
+      return false;
+    }
+    this.toast.ok(`Pasador de “${p.nombre}” guardado`);
+    return true;
+  }
+
   async saveConfig(cambios: Partial<ConfigPrecios>): Promise<boolean> {
     const antes = this.config();
     this.config.set({ ...antes, ...cambios });
@@ -282,6 +367,17 @@ export class AdminStore {
       this.config.set(antes);
       this.toast.error(mensajeError(e, 'No se pudo guardar la configuración.'));
       return false;
+    }
+  }
+
+  /** Dólar automático (DolarApi): se guarda sin aviso; si falla, queda el anterior. */
+  async actualizarDolar(venta: number): Promise<void> {
+    const antes = this.config();
+    this.config.set({ ...antes, dolar_blue_venta: venta });
+    const { error } = await this.db.from('configuracion_precios').update({ dolar_blue_venta: venta }).eq('id', true);
+    if (error) {
+      console.warn('No se pudo guardar el dólar', error);
+      this.config.set(antes);
     }
   }
 

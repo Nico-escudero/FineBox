@@ -138,20 +138,154 @@ export type Database = {
           },
         ]
       }
+      nota_items: {
+        Row: {
+          cantidad: number
+          categoria: string
+          descripcion: string
+          id: string
+          importe: number
+          nota_id: string
+          orden: number
+          precio_unitario: number
+          producto_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cantidad: number
+          categoria: string
+          descripcion: string
+          id?: string
+          importe: number
+          nota_id: string
+          orden: number
+          precio_unitario: number
+          producto_id?: string | null
+        }
+        Update: {
+          cantidad?: number
+          categoria?: string
+          descripcion?: string
+          id?: string
+          importe?: number
+          nota_id?: string
+          orden?: number
+          precio_unitario?: number
+          producto_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nota_items_nota_id_fkey"
+            columns: ["nota_id"]
+            isOneToOne: false
+            referencedRelation: "notas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nota_items_producto_id_fkey"
+            columns: ["producto_id"]
+            isOneToOne: false
+            referencedRelation: "catalogo_publico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nota_items_producto_id_fkey"
+            columns: ["producto_id"]
+            isOneToOne: false
+            referencedRelation: "lista_precios"
+            referencedColumns: ["producto_id"]
+          },
+          {
+            foreignKeyName: "nota_items_producto_id_fkey"
+            columns: ["producto_id"]
+            isOneToOne: false
+            referencedRelation: "productos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notas: {
+        Row: {
+          cliente: string | null
+          created_at: string
+          created_by: string | null
+          descuenta_stock: boolean
+          dolar_blue_venta: number
+          id: string
+          moneda: string
+          numero: number
+          tipo_venta: string
+          total: number
+        }
+        ComputedFields: never
+        Insert: {
+          cliente?: string | null
+          created_at?: string
+          created_by?: string | null
+          descuenta_stock: boolean
+          dolar_blue_venta: number
+          id?: string
+          moneda: string
+          numero?: never
+          tipo_venta: string
+          total?: number
+        }
+        Update: {
+          cliente?: string | null
+          created_at?: string
+          created_by?: string | null
+          descuenta_stock?: boolean
+          dolar_blue_venta?: number
+          id?: string
+          moneda?: string
+          numero?: never
+          tipo_venta?: string
+          total?: number
+        }
+        Relationships: []
+      }
+      pasadores: {
+        Row: {
+          created_at: string
+          id: number
+          nombre: string
+          tipo: string
+          valor: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: never
+          nombre: string
+          tipo: string
+          valor: number
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          nombre?: string
+          tipo?: string
+          valor?: number
+        }
+        Relationships: []
+      }
       producto_costos: {
         Row: {
           costo_usd: number
+          pasador_ars: number
           pasador_pct: number
           producto_id: string
         }
         ComputedFields: never
         Insert: {
           costo_usd?: number
+          pasador_ars?: number
           pasador_pct?: number
           producto_id: string
         }
         Update: {
           costo_usd?: number
+          pasador_ars?: number
           pasador_pct?: number
           producto_id?: string
         }
@@ -305,6 +439,8 @@ export type Database = {
           id: string | null
           marca: string | null
           nombre: string | null
+          precio_ars: number | null
+          stock_disponible: number | null
           presentacion: string | null
           tipo: string | null
         }
@@ -327,6 +463,7 @@ export type Database = {
           minorista_ars: number | null
           minorista_usd: number | null
           nombre: string | null
+          pasador_ars: number | null
           pasador_pct: number | null
           producto_id: string | null
           stock: number | null
@@ -351,6 +488,41 @@ export type Database = {
       aplicar_pasador_global: {
         Args: { p_pasador: number }
         Returns: undefined
+      }
+      precio_publico: {
+        Args: { p_producto: string }
+        Returns: number
+      }
+      stock_publico: {
+        Args: { p_producto: string }
+        Returns: number
+      }
+      crear_nota: {
+        Args: {
+          p_cliente?: string
+          p_descontar?: boolean
+          p_items: Json
+          p_moneda: string
+          p_tipo_venta: string
+        }
+        Returns: {
+          cliente: string | null
+          created_at: string
+          created_by: string | null
+          descuenta_stock: boolean
+          dolar_blue_venta: number
+          id: string
+          moneda: string
+          numero: number
+          tipo_venta: string
+          total: number
+        }
+        SetofOptions: {
+          from: "*"
+          to: "notas"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
     }

@@ -8,6 +8,7 @@ import { ExportarService } from '../shared/exportar.service';
 import { Icon, IconName } from '../shared/icon';
 import { formato } from '../shared/precios';
 import { ToastService } from '../shared/toast.service';
+import { DolarCard } from './dolar-card';
 
 interface Seccion {
   path: string;
@@ -18,7 +19,7 @@ interface Seccion {
 
 @Component({
   selector: 'ad-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, DolarCard],
   templateUrl: './admin-shell.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -33,6 +34,7 @@ export class AdminShell {
     { path: 'resumen', label: 'Resumen', corto: 'Resumen', icon: 'resumen' },
     { path: 'stock', label: 'Stock', corto: 'Stock', icon: 'stock' },
     { path: 'precios', label: 'Precios', corto: 'Precios', icon: 'precios' },
+    { path: 'facturacion', label: 'Facturación', corto: 'Facturar', icon: 'factura' },
     { path: 'cargar', label: 'Cargar producto', corto: 'Cargar', icon: 'cargar' },
   ];
 

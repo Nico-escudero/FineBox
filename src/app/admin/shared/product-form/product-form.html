@@ -35,6 +35,7 @@
           [class.err]="error('categoria_id')"
           [attr.aria-invalid]="!!error('categoria_id')"
         >
+          <option [ngValue]="null" disabled>Elegí una categoría</option>
           @for (c of store.categorias(); track c.id) {
             <option [ngValue]="c.id">{{ c.nombre }}{{ c.visible_en_web ? '' : ' (oculta en la web)' }}</option>
           }
@@ -44,15 +45,17 @@
         }
       </div>
 
-      <div class="fl">
-        <label [for]="uid + '-gt'">{{ perfume() ? 'Género' : 'Tipo' }}</label>
-        <select [id]="uid + '-gt'" class="sel" formControlName="genero_tipo">
-          <option value="">Sin especificar</option>
-          @for (o of opcionesGeneroTipo(); track o) {
-            <option [value]="o">{{ o }}</option>
-          }
-        </select>
-      </div>
+      @if (categoriaSlug()) {
+        <div class="fl">
+          <label [for]="uid + '-gt'">{{ perfume() ? 'Género' : 'Tipo' }}</label>
+          <select [id]="uid + '-gt'" class="sel" formControlName="genero_tipo">
+            <option value="">Sin especificar</option>
+            @for (o of opcionesGeneroTipo(); track o) {
+              <option [value]="o">{{ o }}</option>
+            }
+          </select>
+        </div>
+      }
 
       @if (esOtro()) {
         <div class="fl">
@@ -88,17 +91,16 @@
       >
         <span class="thumb"><ad-icon name="foto" /></span>
         <div>
-          <b>{{ procesandoFotos() ? 'Procesando fotos…' : 'Arrastrá hasta ' + maxFotos + ' fotos' }}</b>
-          <span>JPG, PNG o WEBP. Se convierten a WEBP de 1200 px.</span>
+          <b>{{ procesandoFotos() ? 'Procesando foto…' : fotos().length ? 'Arrastrá otra para cambiarla' : 'Arrastrá la foto acá' }}</b>
+          <span>Una sola foto. JPG, PNG o WEBP; se convierte a WEBP de 1200 px.</span>
         </div>
-        <label class="btn b-line" [class.disabled]="fotos().length >= maxFotos">
-          Elegir fotos
+        <label class="btn b-line" [class.disabled]="procesandoFotos()">
+          {{ fotos().length ? 'Cambiar foto' : 'Elegir foto' }}
           <input
             type="file"
             class="sr"
             accept="image/jpeg,image/png,image/webp"
-            multiple
-            [disabled]="fotos().length >= maxFotos || procesandoFotos()"
+            [disabled]="procesandoFotos()"
             (change)="onFileInput($event)"
           />
         </label>
@@ -109,32 +111,34 @@
           @for (f of fotos(); track f.key; let i = $index, first = $first, last = $last) {
             <li class="foto">
               <img [src]="f.url" [alt]="'Foto ' + (i + 1)" />
-              @if (first) {
+              @if (first && !last) {
                 <span class="principal">Principal</span>
               }
               <button type="button" class="fb foto-del" [attr.aria-label]="'Borrar foto ' + (i + 1)" (click)="quitarFoto(i)">
                 <ad-icon name="basura" />
               </button>
-              <div class="foto-mov">
-                <button
-                  type="button"
-                  class="fb"
-                  [disabled]="first"
-                  [attr.aria-label]="'Mover foto ' + (i + 1) + ' a la izquierda'"
-                  (click)="moverFoto(i, -1)"
-                >
-                  <ad-icon name="izq" />
-                </button>
-                <button
-                  type="button"
-                  class="fb"
-                  [disabled]="last"
-                  [attr.aria-label]="'Mover foto ' + (i + 1) + ' a la derecha'"
-                  (click)="moverFoto(i, 1)"
-                >
-                  <ad-icon name="der" />
-                </button>
-              </div>
+              @if (!(first && last)) {
+                <div class="foto-mov">
+                  <button
+                    type="button"
+                    class="fb"
+                    [disabled]="first"
+                    [attr.aria-label]="'Mover foto ' + (i + 1) + ' a la izquierda'"
+                    (click)="moverFoto(i, -1)"
+                  >
+                    <ad-icon name="izq" />
+                  </button>
+                  <button
+                    type="button"
+                    class="fb"
+                    [disabled]="last"
+                    [attr.aria-label]="'Mover foto ' + (i + 1) + ' a la derecha'"
+                    (click)="moverFoto(i, 1)"
+                  >
+                    <ad-icon name="der" />
+                  </button>
+                </div>
+              }
             </li>
           }
         </ul>
@@ -162,7 +166,9 @@
           />
         </div>
       }
-      @if (!camposFicha().length && !presentacionEnFicha()) {
+      @if (!categoriaSlug()) {
+        <p class="note full" style="margin: 0">Elegí la categoría y aparecen los campos que corresponden.</p>
+      } @else if (!camposFicha().length && !presentacionEnFicha()) {
         <p class="note full" style="margin: 0">Esta categoría no lleva ficha técnica.</p>
       }
     </fieldset>
@@ -216,7 +222,7 @@
       }
       <label class="tg full">
         <input type="checkbox" role="switch" formControlName="visible_en_web" />
-        Mostrar en la web (sin precio, con botón de consulta)
+        Mostrar en la web (con precio minorista en pesos, si tiene costo)
       </label>
     </fieldset>
 
@@ -232,27 +238,38 @@
 
   <!-- Vista previa -->
   <aside class="prev" aria-label="Vista previa">
-    <div class="pcard">
-      <div class="ph-img">
-        @if (vista().foto; as foto) {
-          <img [src]="foto" alt="" />
-        } @else {
-          <i aria-hidden="true"></i>
-        }
+    <!-- En el panel lateral de Stock no va: lo hace muy largo. -->
+    @if (!compacto()) {
+      <div class="pcard" [class.apagada]="!vista().visible">
+        <div class="ph-img">
+          @if (vista().foto; as foto) {
+            <img [src]="foto" alt="" />
+          } @else {
+            <img class="masc" [src]="vista().mascota" alt="" />
+          }
+        </div>
+        <div class="pc-body">
+          <p class="br">{{ vista().marca }}</p>
+          <h4>{{ vista().nombre }}</h4>
+          @if (vista().tag) {
+            <span class="tg2">{{ vista().tag }}{{ vista().presentacion ? ' · ' + vista().presentacion : '' }}</span>
+          }
+        </div>
+        <div class="ft">
+          <span class="stk" [class]="'stk stk-' + vista().estadoClase"><i aria-hidden="true"></i>{{ vista().estado }}</span>
+          <span class="cta" aria-hidden="true">
+            Consultar
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </span>
+        </div>
       </div>
-      <p class="br">{{ vista().marca }}</p>
-      <h4>{{ vista().nombre }}</h4>
-      @if (vista().tag) {
-        <span class="tg2">{{ vista().tag }}{{ vista().presentacion ? ' · ' + vista().presentacion : '' }}</span>
-      }
-      <div class="ft">
-        <span>{{ vista().estado }}</span>
-        <span class="cta" aria-hidden="true">Consultar</span>
-      </div>
+      <p class="prev-lbl">
+        Así se ve en la web.{{ vista().foto ? '' : ' Sin foto, muestra la mascota de la categoría.' }}
+      </p>
       @if (!vista().visible) {
         <p class="oculto">Oculto: no se va a ver en la web.</p>
       }
-    </div>
+    }
 
     <div class="panel">
       <div class="ph">

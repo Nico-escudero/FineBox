@@ -1,6 +1,7 @@
 /**
  * Misma fórmula que la vista lista_precios y que la hoja "LISTA DE PRECIOS":
  *   base = costo × (1 + pasador%)        → truncado a 2 decimales
+ *        + pasador$ / dólar               → truncado a 2 decimales (pasador fijo en pesos)
  *   lista = base × (1 + margen%)         → truncado a 2 decimales
  *   pesos = lista (ya truncada) × dólar  → redondeado a centavos
  *
@@ -35,12 +36,13 @@ function aplicarPct(cents: number, pct: number): number {
   return Math.floor((cents * (10000 + bp)) / 10000);
 }
 
-export function calcularPrecios(costoUsd: number, pasadorPct: number, cfg: ConfigPrecios): Precios {
-  const base = aplicarPct(cent(costoUsd), pasadorPct);
+export function calcularPrecios(costoUsd: number, pasadorPct: number, cfg: ConfigPrecios, pasadorArs = 0): Precios {
+  const dolar = cent(cfg.dolar_blue_venta);
+  const fijo = dolar > 0 ? Math.floor((cent(pasadorArs) * 100) / dolar) : 0;
+  const base = aplicarPct(cent(costoUsd), pasadorPct) + fijo;
   const ext = aplicarPct(base, cfg.margen_mayorista_ext_pct);
   const may = aplicarPct(base, cfg.margen_mayorista_pct);
   const min = aplicarPct(base, cfg.margen_minorista_pct);
-  const dolar = cent(cfg.dolar_blue_venta);
   const ars = (c: number) => Math.round((c * dolar) / 100) / 100;
   return {
     base_usd: base / 100,

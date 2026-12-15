@@ -18,16 +18,18 @@ import {
   Product,
   STOCK_LABEL,
   estadoDe,
+  pesos,
 } from '../../../core/models/product.model';
+import { CartService, maximoDe } from '../../../core/services/cart.service';
 import { ScrollLockService } from '../../../core/services/scroll-lock.service';
 import { WhatsappService } from '../../../core/services/whatsapp.service';
 import { ProductArt } from '../product-art/product-art';
 
 const DESCRIPCION_BASE: Record<Categoria, string> = {
   arabes:
-    'Perfume árabe original, traído del exterior. Consultanos presentaciones disponibles y precio por menor o por mayor.',
+    'Perfume árabe original, traído del exterior. Consultanos presentaciones disponibles y precio por mayor.',
   disenador:
-    'Perfume de diseñador original, traído del exterior. Consultanos presentaciones disponibles y precio por menor o por mayor.',
+    'Perfume de diseñador original, traído del exterior. Consultanos presentaciones disponibles y precio por mayor.',
   vs: "Producto original de Victoria's Secret, traído del exterior. Para vos o para regalar.",
   celulares: 'iPhone original. Te confirmamos capacidad, color y condición por WhatsApp.',
   parlantes: 'Parlante JBL original. Te confirmamos color y disponibilidad por WhatsApp.',
@@ -60,6 +62,27 @@ export class ProductModal {
   private readonly closeBtn = viewChild.required<ElementRef<HTMLButtonElement>>('closeBtn');
 
   protected readonly closing = signal(false);
+  private readonly cart = inject(CartService);
+  protected readonly cantidad = signal(1);
+  /** Unidades que todavía se pueden agregar (stock menos lo que ya está en el carrito). */
+  protected readonly max = computed(() => this.cart.disponiblePara(this.product()));
+  protected readonly sinStock = computed(() => maximoDe(this.product()) === 0);
+  protected readonly enCarrito = computed(() => this.cart.cantidadDe(this.product().id));
+
+  protected cambiarCantidad(n: number): void {
+    this.cantidad.set(Math.max(1, Math.min(this.max(), n)));
+  }
+  protected readonly precio = computed(() => {
+    const n = this.product().precio;
+    return n === undefined ? null : pesos(n);
+  });
+
+  /** Agrega, cierra el pop-up y abre el carrito para que se vea el pedido. */
+  protected agregar(): void {
+    if (!this.cart.agregar(this.product(), Math.min(this.cantidad(), this.max()))) return;
+    this.close();
+    setTimeout(() => this.cart.abierto.set(true), CLOSE_MS);
+  }
 
   protected readonly estado = computed(() => estadoDe(this.product()));
   protected readonly estadoLabel = computed(() => STOCK_LABEL[this.estado()]);

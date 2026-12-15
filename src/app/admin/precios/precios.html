@@ -30,20 +30,16 @@
         }
       </div>
     }
-  </div>
-
-  <div class="formula">
-    <span>
-      Misma fórmula que tu hoja <b>LISTA DE PRECIOS</b>: costo + pasador = base · base + margen = precio · × dólar
-      = pesos
-    </span>
-    <div class="seg" role="group" aria-label="Moneda de la lista">
+    <div class="fl fl-moneda">
+      <span class="lbl" id="moneda-lbl">Moneda</span>
+      <div class="seg" role="group" aria-labelledby="moneda-lbl">
       <button type="button" [class.on]="moneda() === 'usd'" [attr.aria-pressed]="moneda() === 'usd'" (click)="moneda.set('usd')">
         USD
       </button>
       <button type="button" [class.on]="moneda() === 'ars'" [attr.aria-pressed]="moneda() === 'ars'" (click)="moneda.set('ars')">
         Pesos
       </button>
+      </div>
     </div>
   </div>
 
@@ -56,7 +52,71 @@
     @if (faltan()) {
       <span class="chip c-out num">{{ faltan() }} sin costo</span>
     }
+    <button
+      type="button"
+      class="btn b-line pas-toggle"
+      [attr.aria-expanded]="gestorAbierto()"
+      aria-controls="gestor-pasadores"
+      (click)="gestorAbierto.set(!gestorAbierto())"
+    >
+      <ad-icon name="ajustes" />
+      Pasadores
+    </button>
   </div>
+
+  @if (gestorAbierto()) {
+    <div class="pas-gestor" id="gestor-pasadores">
+      <div class="pas-lista" role="list" aria-label="Pasadores cargados">
+        @for (x of store.pasadores(); track x.id) {
+          <span class="pas-chip" role="listitem">
+            {{ x.nombre }}
+            <button type="button" (click)="quitarPasador(x)" [attr.aria-label]="'Sacar el pasador ' + x.nombre">
+              <ad-icon name="cerrar" />
+            </button>
+          </span>
+        } @empty {
+          <span class="muted">Todavía no hay pasadores cargados.</span>
+        }
+      </div>
+      <form class="pas-form" (submit)="agregarPasador($event)">
+        <label>
+          <span class="sr">Tipo de pasador</span>
+          <select class="sel" (change)="onNuevoTipo($event)">
+            <option value="pct" [selected]="nuevoTipo() === 'pct'">Porcentaje (%)</option>
+            <option value="ars" [selected]="nuevoTipo() === 'ars'">Monto fijo ($)</option>
+          </select>
+        </label>
+        <div class="affix">
+          @if (nuevoTipo() === 'ars') {
+            <span class="pre">$</span>
+          }
+          <input
+            class="inp num pas-valor"
+            [class.hasPre]="nuevoTipo() === 'ars'"
+            [class.hasSuf]="nuevoTipo() === 'pct'"
+            [class.err]="nuevoError()"
+            inputmode="decimal"
+            autocomplete="off"
+            [placeholder]="nuevoTipo() === 'pct' ? '10' : '3.000'"
+            [value]="nuevoValor()"
+            (input)="onNuevoValor($event)"
+            aria-label="Valor del pasador"
+            [attr.aria-invalid]="!!nuevoError()"
+          />
+          @if (nuevoTipo() === 'pct') {
+            <span class="suf">%</span>
+          }
+        </div>
+        <button type="submit" class="btn b-ink" [disabled]="creando()">Agregar</button>
+        @if (nuevoError(); as e) {
+          <span class="errmsg">{{ e }}</span>
+        }
+      </form>
+      <p class="auto-note">
+        El porcentaje se suma sobre el costo. El monto fijo se suma por unidad, en pesos, convertido al dólar del día.
+      </p>
+    </div>
+  }
 
   <div class="tw">
     <table class="pr-tbl">
@@ -64,6 +124,7 @@
         <tr>
           <th scope="col">Producto</th>
           <th scope="col" class="r">Costo USD</th>
+          <th scope="col" class="r">Pasador</th>
           <th scope="col" class="r">Con pasador</th>
           <th scope="col" class="r">Mayorista ext.</th>
           <th scope="col" class="r">Mayorista</th>
@@ -75,7 +136,7 @@
           @for (i of [1, 2, 3, 4, 5]; track i) {
             <tr aria-hidden="true">
               <td class="pn"><span class="sk" style="width: 70%"></span></td>
-              @for (j of [1, 2, 3, 4, 5]; track j) {
+              @for (j of [1, 2, 3, 4, 5, 6]; track j) {
                 <td class="r"><span class="sk" style="width: 70px; margin-left: auto"></span></td>
               }
             </tr>
@@ -104,6 +165,16 @@
                   [attr.aria-invalid]="!!costoError()[f.p.id]"
                 />
               </td>
+              <td class="r costo" data-label="Pasador">
+                <select class="sel pas-sel" (change)="onPasador(f.p, $event)" [attr.aria-label]="'Pasador de ' + nombre(f.p)">
+                  @if (f.pasadorSuelto; as suelto) {
+                    <option [value]="suelto.clave" selected>{{ suelto.nombre }}</option>
+                  }
+                  @for (x of store.pasadores(); track x.id) {
+                    <option [value]="clave(x)" [selected]="clave(x) === f.pasador">{{ x.nombre }}</option>
+                  }
+                </select>
+              </td>
               @if (f.falta) {
                 <td class="r muted" data-label="Con pasador">—</td>
                 <td class="r muted" data-label="Mayorista ext.">—</td>
@@ -118,7 +189,7 @@
             </tr>
           } @empty {
             <tr>
-              <td colspan="6" class="emptyrow" style="grid-column: 1 / -1">No encontramos productos.</td>
+              <td colspan="7" class="emptyrow" style="grid-column: 1 / -1">No encontramos productos.</td>
             </tr>
           }
         }
@@ -126,8 +197,10 @@
     </table>
   </div>
 
+  <ad-paginador [total]="filtrados().length" [(pagina)]="pagina" />
+
   <div class="tfoot">
-    <span>Tocá el costo para editarlo. Se guarda al salir del campo.</span>
+    <span>Tocá el costo para editarlo; el pasador se elige de la lista. Se guarda solo.</span>
     <span>USD truncado a 2 decimales, como en la planilla.</span>
   </div>
 </section>
