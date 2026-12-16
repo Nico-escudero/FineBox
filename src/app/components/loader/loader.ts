@@ -53,7 +53,7 @@ export class Loader {
     'Envíos',
   ];
 
-  protected readonly cinta2 = [
+  private readonly cinta2Base = [
     'Importados',
     '100% originales',
     'Minorista',
@@ -61,6 +61,9 @@ export class Loader {
     'Envíos a todo el país',
     'Plan Canje',
   ];
+
+  /** Repetida 3 veces: una sola vuelta (~1600px) no cubre el ancho de la cinta (130vw). */
+  protected readonly cinta2 = [0, 1, 2].flatMap(() => this.cinta2Base);
 
   /** Las dos copias permiten un marquee sin cortes. */
   protected readonly copias = [0, 1];

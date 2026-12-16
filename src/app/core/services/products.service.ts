@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { Product } from '../models/product.model';
+import { CategoriaSitio, Product } from '../models/product.model';
 import { ProductsSource } from './products-source';
 
 /**
@@ -11,10 +11,12 @@ export class ProductsService {
   private readonly source = inject(ProductsSource);
 
   private readonly _products = signal<Product[]>([]);
+  private readonly _categorias = signal<CategoriaSitio[]>([]);
   private readonly _loading = signal(false);
   private readonly _error = signal<string | null>(null);
 
   readonly products = this._products.asReadonly();
+  readonly categorias = this._categorias.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
 
@@ -25,7 +27,12 @@ export class ProductsService {
     this._loading.set(true);
     this._error.set(null);
     try {
-      this._products.set(await this.source.fetchAll());
+      const [products, categorias] = await Promise.all([
+        this.source.fetchAll(),
+        this.source.fetchCategorias(),
+      ]);
+      this._products.set(products);
+      this._categorias.set(categorias);
       this.loaded = true;
     } catch (e) {
       console.error(e);

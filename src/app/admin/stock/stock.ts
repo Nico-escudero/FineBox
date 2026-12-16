@@ -12,7 +12,7 @@ import { Icon } from '../shared/icon';
 import { Paginador, paginar } from '../shared/paginador';
 import { ProductDrawer } from './product-drawer';
 
-type Filtro = 'todos' | 'ultimas' | 'sin-stock';
+type Filtro = 'todos' | 'ultimas' | 'sin-stock' | 'ocultos';
 
 @Component({
   selector: 'ad-stock',
@@ -24,7 +24,7 @@ export class Stock {
   protected readonly store = inject(AdminStore);
   private readonly router = inject(Router);
 
-  /** ?filtro=sin-stock | ultimas (desde el Resumen). */
+  /** ?filtro=sin-stock | ultimas | ocultos (desde el Resumen). */
   readonly filtro = input<string>();
 
   protected readonly query = signal('');
@@ -43,6 +43,7 @@ export class Stock {
     { id: 'todos', label: 'Todos' },
     { id: 'ultimas', label: 'Últimas unidades' },
     { id: 'sin-stock', label: 'Sin stock' },
+    { id: 'ocultos', label: 'No se ven en la web' },
   ];
 
   protected readonly filtrados = computed(() => {
@@ -52,7 +53,15 @@ export class Stock {
     return this.store
       .productos()
       .filter((p) => !cat || p.categoria_id === cat)
-      .filter((p) => (seg === 'ultimas' ? p.stock > 0 && p.stock <= 2 : seg === 'sin-stock' ? p.stock === 0 : true))
+      .filter((p) =>
+        seg === 'ultimas'
+          ? p.stock > 0 && p.stock <= 2
+          : seg === 'sin-stock'
+            ? p.stock === 0
+            : seg === 'ocultos'
+              ? this.store.motivoOculto(p) !== null
+              : true,
+      )
       .filter((p) => !q || normalizar(`${p.marca ?? ''} ${p.nombre} ${this.store.categoriaNombre(p.categoria_id)}`).includes(q));
   });
 
@@ -66,7 +75,7 @@ export class Stock {
   constructor() {
     effect(() => {
       const f = this.filtro();
-      if (f === 'sin-stock' || f === 'ultimas') {
+      if (f === 'sin-stock' || f === 'ultimas' || f === 'ocultos') {
         this.seg.set(f);
         untracked(() => this.pagina.set(1));
       }

@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Categoria, Genero, Product, StockEstado } from '../models/product.model';
+import { CategoriaSitio, Genero, Product, StockEstado } from '../models/product.model';
 import { SupabaseService } from '../supabase/supabase.service';
 import { ProductsSource } from './products-source';
 
@@ -33,16 +33,9 @@ const FICHA_LABEL: Record<string, string> = {
   memoria: 'Memoria',
   almacenamiento: 'Almacenamiento',
   pantalla: 'Pantalla',
+  sabor: 'Sabor',
+  caladas: 'Caladas',
 };
-
-const CATEGORIAS_SITIO = new Set<string>([
-  'arabes',
-  'disenador',
-  'vs',
-  'celulares',
-  'parlantes',
-  'computadoras',
-]);
 
 /**
  * Catálogo desde la vista `catalogo_publico` con el cliente anon.
@@ -64,7 +57,8 @@ export class SupabaseProductsSource extends ProductsSource {
     if (error) throw error;
 
     return (data ?? [])
-      .filter((r) => r.id && r.nombre && r.categoria_slug && CATEGORIAS_SITIO.has(r.categoria_slug))
+      // La vista ya deja afuera productos y categorías ocultos.
+      .filter((r) => r.id && r.nombre && r.categoria_slug)
       .map((r) => {
         const ficha: Record<string, string> = {};
         const raw = (r.ficha_tecnica ?? {}) as Record<string, unknown>;
@@ -77,7 +71,7 @@ export class SupabaseProductsSource extends ProductsSource {
         const fotos = r.fotos ?? [];
         return {
           id: r.id!,
-          categoria: r.categoria_slug as Categoria,
+          categoria: r.categoria_slug!,
           marca: r.marca ?? '',
           nombre: r.nombre!,
           genero: r.genero ? GENERO[r.genero] : undefined,
@@ -90,5 +84,16 @@ export class SupabaseProductsSource extends ProductsSource {
           precio: r.precio_ars != null && Number(r.precio_ars) > 0 ? Math.round(Number(r.precio_ars)) : undefined,
         } satisfies Product;
       });
+  }
+
+  async fetchCategorias(): Promise<CategoriaSitio[]> {
+    // RLS: el público solo ve las categorías con visible_en_web.
+    const { data, error } = await this.sb.client
+      .from('categorias')
+      .select('slug, nombre, visible_en_web')
+      .eq('visible_en_web', true)
+      .order('orden');
+    if (error) throw error;
+    return (data ?? []).map((c) => ({ slug: c.slug, nombre: c.nombre }));
   }
 }

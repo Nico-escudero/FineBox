@@ -1,4 +1,4 @@
-import { Product } from '../models/product.model';
+import { CategoriaSitio, Product } from '../models/product.model';
 
 /**
  * Contrato de la fuente de datos del catálogo público.
@@ -10,4 +10,6 @@ import { Product } from '../models/product.model';
  */
 export abstract class ProductsSource {
   abstract fetchAll(): Promise<Product[]>;
+  /** Categorías visibles en el sitio, ordenadas. */
+  abstract fetchCategorias(): Promise<CategoriaSitio[]>;
 }

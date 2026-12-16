@@ -458,6 +458,9 @@ $mobile: 820px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
   }
+  .web-off {
+    margin-top: 20px;
+  }
   .rows {
     list-style: none;
     margin: 0;
@@ -711,6 +714,68 @@ $mobile: 820px;
       width: 18px;
       height: 18px;
     }
+  }
+  /* ───────── categorías (ajustes) ───────── */
+  .cats li {
+    gap: 14px;
+  }
+  .cat-ord {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+  }
+  .cat-mv {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--tx);
+    cursor: pointer;
+    transition: background-color 150ms ease;
+
+    &:hover:not(:disabled) {
+      background: var(--line);
+    }
+    &:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+  .cat-ord .cat-mv {
+    height: 24px;
+  }
+  .cat-nm {
+    flex: 1 1 200px;
+    max-width: 340px;
+  }
+  .cats .ct {
+    margin-left: auto;
+    min-width: 92px;
+    text-align: right;
+  }
+  .cats .tg {
+    min-width: 108px;
+  }
+  .cat-del {
+    min-width: 36px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .cat-new {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px;
+    padding: 18px 20px;
+    border-top: 1px solid var(--line);
   }
   .del-conf {
     display: inline-flex;
@@ -2137,6 +2202,14 @@ $mobile: 820px;
     }
     .rows .ct {
       display: none;
+    }
+    .cats li {
+      flex-wrap: wrap;
+      gap: 8px 10px;
+    }
+    .cat-nm {
+      flex: 1 1 0;
+      max-width: none;
     }
     .calc {
       grid-template-columns: repeat(2, minmax(0, 1fr));

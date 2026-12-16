@@ -1,0 +1,329 @@
+- generic [ref=e3]:
+  - status [ref=e4]:
+    - generic [ref=e5]: Cargando FineBox Tandil
+    - generic [aria-hidden] [ref=e8]:
+      - paragraph [ref=e9]: "%"
+      - generic [ref=e10]:
+        - generic [ref=e11]:
+          - generic [ref=e12]: Perfumes árabes
+          - generic [ref=e13]: Victoria's Secret
+          - generic [ref=e14]: iPhone
+          - generic [ref=e15]: JBL
+          - generic [ref=e16]: Perfumes de diseñador
+          - generic [ref=e17]: Body splash
+          - generic [ref=e18]: Plan Canje
+          - generic [ref=e19]: Mayorista
+          - generic [ref=e20]: Originales
+          - generic [ref=e21]: Envíos
+        - generic [ref=e22]:
+          - generic [ref=e23]: Perfumes árabes
+          - generic [ref=e24]: Victoria's Secret
+          - generic [ref=e25]: iPhone
+          - generic [ref=e26]: JBL
+          - generic [ref=e27]: Perfumes de diseñador
+          - generic [ref=e28]: Body splash
+          - generic [ref=e29]: Plan Canje
+          - generic [ref=e30]: Mayorista
+          - generic [ref=e31]: Originales
+          - generic [ref=e32]: Envíos
+      - generic [ref=e33]:
+        - generic [ref=e34]:
+          - generic [ref=e35]: Importados
+          - generic [ref=e37]: 100% originales
+          - generic [ref=e39]: Minorista
+          - generic [ref=e41]: Mayorista
+          - generic [ref=e43]: Envíos a todo el país
+          - generic [ref=e45]: Plan Canje
+          - generic [ref=e47]: Importados
+          - generic [ref=e49]: 100% originales
+          - generic [ref=e51]: Minorista
+          - generic [ref=e53]: Mayorista
+          - generic [ref=e55]: Envíos a todo el país
+          - generic [ref=e57]: Plan Canje
+          - generic [ref=e59]: Importados
+          - generic [ref=e61]: 100% originales
+          - generic [ref=e63]: Minorista
+          - generic [ref=e65]: Mayorista
+          - generic [ref=e67]: Envíos a todo el país
+          - generic [ref=e69]: Plan Canje
+        - generic [ref=e71]:
+          - generic [ref=e72]: Importados
+          - generic [ref=e74]: 100% originales
+          - generic [ref=e76]: Minorista
+          - generic [ref=e78]: Mayorista
+          - generic [ref=e80]: Envíos a todo el país
+          - generic [ref=e82]: Plan Canje
+          - generic [ref=e84]: Importados
+          - generic [ref=e86]: 100% originales
+          - generic [ref=e88]: Minorista
+          - generic [ref=e90]: Mayorista
+          - generic [ref=e92]: Envíos a todo el país
+          - generic [ref=e94]: Plan Canje
+          - generic [ref=e96]: Importados
+          - generic [ref=e98]: 100% originales
+          - generic [ref=e100]: Minorista
+          - generic [ref=e102]: Mayorista
+          - generic [ref=e104]: Envíos a todo el país
+          - generic [ref=e106]: Plan Canje
+      - paragraph [ref=e108]:
+        - generic [ref=e109]: Importados originales
+        - generic [ref=e110]: Tandil · Argentina
+  - link "Saltar al contenido" [ref=e111] [cursor=pointer]:
+    - /url: "#contenido"
+  - banner [ref=e113]:
+    - generic [ref=e114]:
+      - link "FineBox Tandil, ir al inicio" [ref=e115] [cursor=pointer]:
+        - /url: "#inicio"
+        - img "FineBox" [ref=e116]
+      - navigation "Principal" [ref=e117]:
+        - link "Catálogo" [ref=e118] [cursor=pointer]:
+          - /url: "#catalogo"
+        - link "Plan Canje" [ref=e119] [cursor=pointer]:
+          - /url: "#plan-canje"
+        - link "Mayoristas" [ref=e120] [cursor=pointer]:
+          - /url: "#mayoristas"
+        - link "Showroom" [ref=e121] [cursor=pointer]:
+          - /url: "#showroom"
+      - link "Escribinos" [ref=e122] [cursor=pointer]:
+        - /url: https://wa.me/5492494251612?text=Hola%20FineBox!%20Quer%C3%ADa%20hacer%20una%20consulta.
+      - button "Ver carrito, vacío" [ref=e123] [cursor=pointer]
+  - main [ref=e128]:
+    - region [ref=e130]:
+      - generic [ref=e131]:
+        - generic [ref=e132]:
+          - heading "Traído de afuera. Original de verdad." [level=1] [ref=e133]
+          - paragraph [ref=e134]: Perfumes árabes y de diseñador, Victoria's Secret, iPhone y tecnología. Vendemos por menor y por mayor desde Tandil, con envíos a todo el país.
+          - generic [ref=e135]:
+            - link "Ver catálogo" [ref=e136] [cursor=pointer]:
+              - /url: "#catalogo"
+            - link "Consultar por WhatsApp" [ref=e139] [cursor=pointer]:
+              - /url: https://wa.me/5492494251612?text=Hola%20FineBox!%20Quer%C3%ADa%20hacer%20una%20consulta.
+        - generic [ref=e143]:
+          - generic [ref=e145]:
+            - generic [ref=e146]:
+              - generic [ref=e147]: Envío internacional
+              - img "FineBox" [ref=e148]
+            - paragraph [ref=e149]: Traemos desde
+            - paragraph [ref=e150]: El exterior
+            - generic [ref=e151]:
+              - generic [ref=e152]:
+                - term [ref=e153]: Destino
+                - definition [ref=e154]: Toda la Argentina
+              - generic [ref=e155]:
+                - term [ref=e156]: Contenido
+                - definition [ref=e157]: Perfumes, cosmética, tecnología
+              - generic [ref=e158]:
+                - term [ref=e159]: Estado
+                - definition [ref=e160]: 100% original
+            - generic [ref=e163]: 100%original
+          - 'button "Mascota de FineBox: tocala para saludar" [ref=e168] [cursor=pointer]':
+            - generic [aria-hidden]: ¡Hola! Traigo cosas del mundo
+      - list [ref=e171]:
+        - listitem [ref=e172]:
+          - generic [ref=e177]:
+            - generic [ref=e178]: Importados
+            - generic [ref=e179]: Productos traídos del exterior, de las marcas que buscás.
+        - listitem [ref=e180]:
+          - generic [ref=e185]:
+            - generic [ref=e186]: Por menor y mayor
+            - generic [ref=e187]: Llevá una unidad o armá tu pedido para revender.
+        - listitem [ref=e188]:
+          - generic [ref=e193]:
+            - generic [ref=e194]: 100% originales
+            - generic [ref=e195]: Producto original, sin réplicas ni imitaciones.
+        - listitem [ref=e196]:
+          - generic [ref=e202]:
+            - generic [ref=e203]: Envíos a todo el país
+            - generic [ref=e204]: Desde Tandil a cualquier punto de Argentina.
+    - region [ref=e206]:
+      - generic [ref=e207]:
+        - generic [ref=e208]:
+          - heading "Elegí por dónde arrancar" [level=2] [ref=e209]
+          - paragraph [ref=e210]: Cuatro mundos, una misma caja. Tocá una categoría y te llevamos directo a lo que hay.
+        - generic [ref=e211]:
+          - link [ref=e212] [cursor=pointer]:
+            - /url: "#catalogo"
+            - heading "Perfumes árabes" [level=3] [ref=e213]
+            - paragraph [ref=e214]: Lattafa, Rasasi, Armaf, Al Haramain, French Avenue
+            - generic [aria-hidden] [ref=e215]: Ver perfumes
+          - link [ref=e218] [cursor=pointer]:
+            - /url: "#catalogo"
+            - heading "Perfumes de diseñador" [level=3] [ref=e219]
+            - paragraph [ref=e220]: Dior, Paco Rabanne, Jean Paul Gaultier, Montale
+            - generic [aria-hidden] [ref=e221]: Ver perfumes
+          - link [ref=e224] [cursor=pointer]:
+            - /url: "#catalogo"
+            - heading "Victoria's Secret" [level=3] [ref=e225]
+            - paragraph [ref=e226]: Body splash, cremas y kits de regalo
+            - generic [aria-hidden] [ref=e227]: Ver productos
+          - link [ref=e230] [cursor=pointer]:
+            - /url: "#catalogo"
+            - heading "Tecnología" [level=3] [ref=e231]
+            - paragraph [ref=e232]: iPhone, parlantes JBL y computadoras
+            - generic [aria-hidden] [ref=e233]: Ver tecnología
+    - region [ref=e240]:
+      - generic [ref=e241]:
+        - generic [ref=e242]:
+          - heading "Catálogo" [level=2] [ref=e243]
+          - paragraph [ref=e244]: Precios minoristas en pesos, se mueven con el dólar. Armá tu carrito y mandanos el pedido por WhatsApp. ¿Comprás por mayor? Consultanos.
+        - generic [ref=e245]:
+          - generic [ref=e246]:
+            - generic [ref=e250]: Buscar en el catálogo
+            - searchbox "Buscar en el catálogo" [ref=e251]
+          - generic [ref=e252] [cursor=pointer]:
+            - switch "Solo con stock" [ref=e253]
+            - text: Solo con stock
+        - group "Categorías" [ref=e254]:
+          - button "Todo 0" [pressed] [ref=e255] [cursor=pointer]:
+            - text: Todo
+            - generic [ref=e256]: "0"
+        - paragraph [ref=e257]: 0 productos en Todo
+        - list "Cargando catálogo" [ref=e258]:
+          - listitem [aria-hidden] [ref=e259]
+          - listitem [aria-hidden] [ref=e266]
+          - listitem [aria-hidden] [ref=e273]
+          - listitem [aria-hidden] [ref=e280]
+          - listitem [aria-hidden] [ref=e287]
+          - listitem [aria-hidden] [ref=e294]
+          - listitem [aria-hidden] [ref=e301]
+          - listitem [aria-hidden] [ref=e308]
+    - region [ref=e319]:
+      - generic [ref=e320]:
+        - generic [ref=e321]:
+          - heading "Plan Canje" [level=2] [ref=e322]
+          - paragraph [ref=e323]: "Renová tu iPhone: traé el que tenés, lo tomamos como parte de pago y te llevás uno nuevo."
+          - list [ref=e324]:
+            - listitem [ref=e325]:
+              - generic [ref=e326]:
+                - generic [ref=e327]: Contanos qué equipo tenés
+                - text: Modelo, capacidad y estado de la batería.
+            - listitem [ref=e328]:
+              - generic [ref=e329]:
+                - generic [ref=e330]: Te pasamos la cotización
+                - text: Revisamos el equipo y te decimos cuánto lo tomamos.
+            - listitem [ref=e331]:
+              - generic [ref=e332]:
+                - generic [ref=e333]: Te llevás el nuevo
+                - text: Pagás la diferencia y salís con tu iPhone.
+          - paragraph [ref=e334]: Equipos nuevos desde iPhone 16 en adelante.
+        - form [ref=e335]:
+          - img "Mascota de FineBox con un celular"
+          - heading "Cotizá tu canje" [level=3] [ref=e336]
+          - paragraph [ref=e337]: Completá los datos y te mandamos la cotización por WhatsApp.
+          - generic [ref=e338]:
+            - generic [ref=e339]:
+              - generic [ref=e340]: Tu iPhone actual
+              - combobox "Tu iPhone actual" [ref=e341] [cursor=pointer]:
+                - option "iPhone 12"
+                - option "iPhone 13" [selected]
+                - option "iPhone 14"
+                - option "iPhone 15"
+                - option "iPhone 15 Pro"
+                - option "Otro modelo"
+            - generic [ref=e342]:
+              - generic [ref=e343]: Batería
+              - combobox "Batería" [ref=e344] [cursor=pointer]:
+                - option "Más de 90%" [selected]
+                - option "Entre 80% y 89%"
+                - option "Menos de 80%"
+          - generic [ref=e345]:
+            - generic [ref=e346]:
+              - generic [ref=e347]: Almacenamiento
+              - combobox "Almacenamiento" [ref=e348] [cursor=pointer]:
+                - option "64 GB"
+                - option "128 GB" [selected]
+                - option "256 GB"
+                - option "512 GB"
+                - option "1 TB"
+            - generic [ref=e349]:
+              - generic [ref=e350]: Querés llevarte
+              - combobox "Querés llevarte" [ref=e351] [cursor=pointer]:
+                - option "iPhone 16" [selected]
+                - option "iPhone 16 Pro"
+                - option "iPhone 16 Pro Max"
+                - option "Todavía no sé"
+          - generic [ref=e352]:
+            - generic [ref=e353]: ¿Tiene algún detalle?
+            - textbox "¿Tiene algún detalle?" [ref=e354]:
+              - /placeholder: "Ej: pantalla rayada, tapa trasera rota, Face ID no anda. Si está impecable, dejalo vacío."
+          - link "Pedir cotización por WhatsApp" [ref=e355] [cursor=pointer]:
+            - /url: https://wa.me/5492494251612?text=Hola%20FineBox!%20Quiero%20cotizar%20el%20Plan%20Canje.%20Tengo%20un%20iPhone%2013%20de%20128%20GB%20(bater%C3%ADa%3A%20M%C3%A1s%20de%2090%25).%20Detalles%3A%20Est%C3%A1%20sin%20detalles.%20Me%20interesa%20iPhone%2016.
+    - region [ref=e362]:
+      - generic [ref=e363]:
+        - generic [ref=e364]:
+          - heading "Cómo trabajamos" [level=2] [ref=e365]
+          - paragraph [ref=e366]: "Una unidad para vos o un pedido grande para tu negocio: el trato es el mismo."
+        - generic [ref=e367]:
+          - article [ref=e368]:
+            - heading "Artículos importados" [level=3] [ref=e369]
+            - paragraph [ref=e370]: Traemos perfumes, cosmética y tecnología del exterior. ¿No lo ves en el catálogo? Preguntanos y te decimos si lo podemos conseguir.
+            - img "Mascota de FineBox con una caja importada"
+          - article [ref=e371]:
+            - heading "Minorista y mayorista" [level=3] [ref=e372]
+            - paragraph [ref=e373]: Comprá una unidad o armá tu pedido para revender. Si tenés un local o vendés por redes, pedinos la lista mayorista.
+            - link "Pedir lista mayorista" [ref=e374] [cursor=pointer]:
+              - /url: https://wa.me/5492494251612?text=Hola%20FineBox!%20Quiero%20recibir%20la%20lista%20mayorista.
+            - img "Mascota de FineBox con cajas para mayoristas"
+          - article [ref=e375]:
+            - generic [ref=e380]:
+              - heading "100% originales" [level=3] [ref=e381]
+              - paragraph [ref=e382]:
+                - text: Vendemos productos originales. En
+                - link "nuestro Instagram" [ref=e383] [cursor=pointer]:
+                  - /url: https://www.instagram.com/fineboxtandil/
+                - text: te mostramos cómo reconocer un Victoria's Secret original.
+          - article [ref=e384]:
+            - generic [ref=e390]:
+              - heading "Envíos a Argentina" [level=3] [ref=e391]
+              - paragraph [ref=e392]: Mandamos a todo el país. Si estás en Tandil, coordinamos la entrega o una visita al showroom con cita previa.
+    - region "Medios de pago y showroom" [ref=e394]:
+      - generic [ref=e395]:
+        - article [ref=e396]:
+          - heading "Pagás como te quede cómodo" [level=2] [ref=e397]
+          - paragraph [ref=e398]: Aceptamos estos medios de pago. Las cuotas y recargos te los confirmamos por WhatsApp.
+          - list [ref=e399]:
+            - listitem [ref=e400]: Efectivo
+            - listitem [ref=e401]: Transferencia
+            - listitem [ref=e402]: Tarjeta de débito
+            - listitem [ref=e403]: Tarjeta de crédito
+            - listitem [ref=e404]: Mercado Pago
+          - img "Mascota de FineBox con medios de pago"
+        - article [ref=e405]:
+          - heading "Showroom en Tandil" [level=2] [ref=e406]
+          - generic [ref=e407]: Solo con cita previa
+          - paragraph [ref=e411]: Vení a probar los perfumes y ver los productos en persona. Escribinos y elegimos juntos el día y el horario de tu visita.
+          - link "Pedir cita por WhatsApp" [ref=e413] [cursor=pointer]:
+            - /url: https://wa.me/5492494251612?text=Hola%20FineBox!%20Quiero%20pedir%20una%20cita%20para%20conocer%20el%20showroom.
+          - img "Mascota de FineBox en el showroom"
+  - contentinfo [ref=e418]:
+    - generic [ref=e420]:
+      - generic [ref=e421]:
+        - img "FineBox Tandil" [ref=e422]
+        - paragraph [ref=e423]: Artículos importados y originales, por menor y por mayor, desde Tandil para toda Argentina.
+      - navigation "Seguinos" [ref=e424]:
+        - link "Instagram @fineboxtandil" [ref=e426] [cursor=pointer]:
+          - /url: https://www.instagram.com/fineboxtandil/
+        - link "WhatsApp" [ref=e427] [cursor=pointer]:
+          - /url: https://wa.me/5492494251612?text=Hola%20FineBox!%20Quer%C3%ADa%20hacer%20una%20consulta.
+      - generic [ref=e428]:
+        - generic [ref=e429]: Contacto
+        - link "+54 9 2494 25-1612" [ref=e430] [cursor=pointer]:
+          - /url: https://wa.me/5492494251612?text=Hola%20FineBox!%20Quer%C3%ADa%20hacer%20una%20consulta.
+        - link "11 de Septiembre 359, Tandil" [ref=e431] [cursor=pointer]:
+          - /url: https://www.google.com/maps/search/?api=1&query=11%20de%20Septiembre%20359%2C%20Tandil%2C%20Buenos%20Aires
+        - generic [ref=e432]: Showroom con cita previa
+      - navigation "Comprar" [ref=e433]:
+        - link "Catálogo" [ref=e435] [cursor=pointer]:
+          - /url: "#catalogo"
+        - link "Plan Canje" [ref=e436] [cursor=pointer]:
+          - /url: "#plan-canje"
+        - link "Lista mayorista" [ref=e437] [cursor=pointer]:
+          - /url: https://wa.me/5492494251612?text=Hola%20FineBox!%20Quiero%20recibir%20la%20lista%20mayorista.
+    - paragraph [aria-hidden] [ref=e438]: FineBox
+    - generic [ref=e440]:
+      - generic [ref=e441]: © 2026 FineBox Tandil
+      - generic [ref=e442]: By @sole_fraga
+  - generic:
+    - link "Escribinos por WhatsApp":
+      - /url: https://wa.me/5492494251612?text=Hola%20FineBox!%20Quer%C3%ADa%20hacer%20una%20consulta.
+      - generic [aria-hidden]: ¿Te ayudo?

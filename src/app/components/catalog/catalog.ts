@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FiltroGenero, Product } from '../../core/models/product.model';
-import { CHIPS, CatalogFilterService } from '../../core/services/catalog-filter.service';
+import { CatalogFilterService } from '../../core/services/catalog-filter.service';
 import { ProductsService } from '../../core/services/products.service';
 import { WhatsappService } from '../../core/services/whatsapp.service';
 import { ProductCard } from './product-card/product-card';
@@ -18,7 +18,7 @@ export class Catalog {
   protected readonly productsService = inject(ProductsService);
   private readonly wa = inject(WhatsappService);
 
-  protected readonly chips = CHIPS;
+  protected readonly chips = this.f.chips;
   protected readonly skeletons = [1, 2, 3, 4, 5, 6, 7, 8];
   protected readonly waGeneral = this.wa.general();
   protected readonly generos: { id: FiltroGenero; label: string }[] = [

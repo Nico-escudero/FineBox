@@ -96,6 +96,41 @@ const MAX_FILAS = 6;
         </ul>
       </section>
     </div>
+
+    <section class="panel web-off" aria-labelledby="fueraweb">
+      <div class="ph">
+        <div>
+          <h2 id="fueraweb">No se ven en la web</h2>
+          <p>
+            {{
+              fueraDeLaWeb().length
+                ? plural(fueraDeLaWeb().length, 'producto') + ' cargados que tus clientes no ven'
+                : 'Productos ocultos o de categorías que el sitio no muestra'
+            }}
+          </p>
+        </div>
+        @if (fueraDeLaWeb().length) {
+          <a class="link" routerLink="../stock" [queryParams]="{ filtro: 'ocultos' }">Ver todos</a>
+        }
+      </div>
+      <ul class="rows">
+        @if (store.loading() && !store.productos().length) {
+          @for (i of [1, 2]; track i) {
+            <li><span class="sk" style="width: 50%"></span></li>
+          }
+        } @else {
+          @for (x of fueraDeLaWebFilas(); track x.p.id) {
+            <li>
+              <span class="nm">{{ nombre(x.p) }}</span>
+              <span class="ct">{{ store.categoriaNombre(x.p.categoria_id) }}</span>
+              <span class="chip c-mut">{{ x.motivo }}</span>
+            </li>
+          } @empty {
+            <li class="vacio">Todos los productos cargados se ven en la web.</li>
+          }
+        }
+      </ul>
+    </section>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -135,6 +170,8 @@ export class Resumen {
 
   protected readonly reponer = computed(() => this.store.sinStock().slice(0, MAX_FILAS));
   protected readonly faltaCosto = computed(() => this.store.sinCosto().slice(0, MAX_FILAS));
+  protected readonly fueraDeLaWeb = this.store.fueraDeLaWeb;
+  protected readonly fueraDeLaWebFilas = computed(() => this.fueraDeLaWeb().slice(0, MAX_FILAS));
 
   private recargado = false;
   protected readonly saludo = signal(this.calcularSaludo());

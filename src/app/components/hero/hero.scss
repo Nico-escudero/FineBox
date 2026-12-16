@@ -42,6 +42,12 @@
   gap: 12px;
 }
 
+.wa-ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
 /* ---------- Composición ---------- */
 .hero-art {
   position: relative;
@@ -491,6 +497,49 @@
   }
 }
 
+/* ---------- Pantallas bajas (laptops) ----------
+   El hero completo (con la banda ticket) tiene que entrar en el primer
+   pantallazo. El título se achica con el alto disponible además del ancho,
+   y la ilustración se escala por escalones. */
+@media (min-width: 861px) {
+  .hero {
+    padding-top: clamp(24px, 6svh, 72px);
+  }
+  .h1 {
+    font-size: clamp(54px, min(8.4vw, calc((100svh - 440px) / 3.6)), 118px);
+  }
+  .lead {
+    margin: clamp(14px, 3svh, 28px) 0 clamp(18px, 3.8svh, 36px);
+  }
+  .promise {
+    margin-top: clamp(18px, 4svh, 48px);
+  }
+}
+@media (min-width: 861px) and (max-height: 860px) {
+  .lead {
+    font-size: 17px;
+  }
+  .hero-art {
+    zoom: 0.86;
+  }
+}
+@media (min-width: 861px) and (max-height: 760px) {
+  .hero-art {
+    zoom: 0.74;
+  }
+  .pr li {
+    padding: 12px 20px;
+  }
+}
+@media (min-width: 861px) and (max-height: 660px) {
+  .lead {
+    font-size: 16px;
+  }
+  .hero-art {
+    zoom: 0.64;
+  }
+}
+
 /* ---------- Responsive ---------- */
 @include bp.tablet {
   .pr {
@@ -523,8 +572,20 @@
     font-size: 16px;
     margin: 16px 0 20px;
   }
+  /* Los dos botones en una sola línea */
+  .ctas {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
   .ctas .btn {
-    flex: 1 1 auto;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 14px;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .wa-largo {
+    display: none;
   }
 
   .hero-art {

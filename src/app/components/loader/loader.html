@@ -30,7 +30,7 @@
       <div class="ld-tape ld-tape2">
         @for (c of copias; track c) {
           <div class="ld-seq">
-            @for (t of cinta2; track t) {
+            @for (t of cinta2; track $index) {
               <span>{{ t }}</span>
               <b></b>
             }

@@ -14,20 +14,9 @@ export const PAGE_SIZE = 12;
 
 const TECNOLOGIA: Categoria[] = ['celulares', 'parlantes', 'computadoras'];
 
-export const CHIPS: { id: FiltroCategoria; label: string }[] = [
-  { id: 'todo', label: 'Todo' },
-  { id: 'arabes', label: CATEGORIA_LABEL.arabes },
-  { id: 'disenador', label: CATEGORIA_LABEL.disenador },
-  { id: 'vs', label: CATEGORIA_LABEL.vs },
-  { id: 'celulares', label: CATEGORIA_LABEL.celulares },
-  { id: 'parlantes', label: CATEGORIA_LABEL.parlantes },
-  { id: 'computadoras', label: CATEGORIA_LABEL.computadoras },
-];
-
-export function filtroLabel(f: FiltroCategoria): string {
-  if (f === 'todo') return 'Todo';
-  if (f === 'tecnologia') return 'Tecnología';
-  return CATEGORIA_LABEL[f];
+export interface Chip {
+  id: FiltroCategoria;
+  label: string;
 }
 
 function normalizar(s: string): string {
@@ -56,6 +45,23 @@ export class CatalogFilterService {
 
   readonly muestraGenero = computed(() => esPerfume(this.categoria()));
 
+  /** Nombre de cada categoría: el de la base, con respaldo en los conocidos. */
+  private readonly nombres = computed(() => {
+    const m = new Map<string, string>(Object.entries(CATEGORIA_LABEL));
+    for (const c of this.productsService.categorias()) m.set(c.slug, c.nombre);
+    return m;
+  });
+
+  /** Chips: Todo + las categorías visibles en la web, en el orden de la base. */
+  readonly chips = computed<Chip[]>(() => [
+    { id: 'todo', label: 'Todo' },
+    ...this.productsService.categorias().map((c) => ({ id: c.slug, label: c.nombre })),
+  ]);
+
+  nombreCategoria(c: Categoria): string {
+    return this.nombres().get(c) ?? c;
+  }
+
   /** Productos que pasan búsqueda y stock (antes de categoría): base de los contadores. */
   private readonly base = computed(() => {
     const q = normalizar(this.query().trim());
@@ -64,7 +70,7 @@ export class CatalogFilterService {
       if (solo && estadoDe(p) === 'pedido') return false;
       if (!q) return true;
       const txt = normalizar(
-        `${p.marca} ${p.nombre} ${p.tipo ?? ''} ${CATEGORIA_LABEL[p.categoria]}`,
+        `${p.marca} ${p.nombre} ${p.tipo ?? ''} ${this.nombreCategoria(p.categoria)}`,
       );
       return q.split(/\s+/).every((t) => txt.includes(t));
     });
@@ -73,7 +79,7 @@ export class CatalogFilterService {
   readonly contadores = computed(() => {
     const base = this.base();
     const out: Record<string, number> = {};
-    for (const chip of CHIPS) out[chip.id] = base.filter((p) => enCategoria(p, chip.id)).length;
+    for (const chip of this.chips()) out[chip.id] = base.filter((p) => enCategoria(p, chip.id)).length;
     return out;
   });
 
@@ -87,7 +93,12 @@ export class CatalogFilterService {
 
   readonly paginados = computed(() => this.filtrados().slice(0, this.visibles()));
   readonly restantes = computed(() => Math.max(0, this.filtrados().length - this.visibles()));
-  readonly categoriaLabel = computed(() => filtroLabel(this.categoria()));
+  readonly categoriaLabel = computed(() => {
+    const f = this.categoria();
+    if (f === 'todo') return 'Todo';
+    if (f === 'tecnologia') return 'Tecnología';
+    return this.nombreCategoria(f);
+  });
 
   setCategoria(c: FiltroCategoria): void {
     this.categoria.set(c);

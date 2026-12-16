@@ -5,6 +5,7 @@ import { normalizar } from '../shared/csv';
 import { aWebp, rutaFoto } from '../shared/fotos';
 import { Parcial, leerArchivo, unirParciales } from '../shared/importar-planilla';
 import { Icon } from '../shared/icon';
+import { Categorias } from './categorias';
 import { formato } from '../shared/precios';
 import { ToastService } from '../shared/toast.service';
 
@@ -28,7 +29,7 @@ const MARCA_IMPORTACION = 'finebox.importacion';
 
 @Component({
   selector: 'ad-ajustes',
-  imports: [Icon],
+  imports: [Icon, Categorias],
   templateUrl: './ajustes.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

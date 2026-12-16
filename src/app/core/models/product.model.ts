@@ -1,4 +1,14 @@
-export type Categoria = 'arabes' | 'disenador' | 'vs' | 'celulares' | 'parlantes' | 'computadoras';
+/**
+ * Slug de categoría. Las categorías salen de la base (tabla categorias), así que
+ * cualquier categoría nueva que cargue la clienta funciona sin tocar el código.
+ */
+export type Categoria = string;
+
+/** Categoría visible en el sitio, en el orden en que se muestra. */
+export interface CategoriaSitio {
+  slug: Categoria;
+  nombre: string;
+}
 
 export type Genero = 'femenino' | 'masculino' | 'unisex';
 
@@ -22,7 +32,7 @@ export interface Product {
   precio?: number;
 }
 
-/** Mascota de FineBox (la cajita) para productos sin foto. */
+/** Mascota de FineBox (la cajita) para productos sin foto. Categorías nuevas: mascota de importados. */
 const MASCOTA: Record<Categoria, string> = {
   arabes: 'mascota-perfumes-arabes',
   disenador: 'mascota-perfumes-disenador',
@@ -44,7 +54,7 @@ export function pesos(n: number): string {
 }
 
 /** Filtro de categoría del catálogo. 'tecnologia' agrupa celulares, parlantes y computadoras. */
-export type FiltroCategoria = 'todo' | Categoria | 'tecnologia';
+export type FiltroCategoria = 'todo' | 'tecnologia' | Categoria;
 
 export type FiltroGenero = 'todos' | Genero;
 
@@ -67,6 +77,7 @@ export const STOCK_LABEL: Record<StockEstado, string> = {
   pedido: 'A pedido',
 };
 
+/** Nombres de las categorías conocidas (respaldo si la base no trae el nombre). */
 export const CATEGORIA_LABEL: Record<Categoria, string> = {
   arabes: 'Perfumes árabes',
   disenador: 'Perfumes de diseñador',
@@ -74,7 +85,13 @@ export const CATEGORIA_LABEL: Record<Categoria, string> = {
   celulares: 'Celulares',
   parlantes: 'Parlantes',
   computadoras: 'Computadoras',
+  vapers: 'Vapers',
 };
+
+/** Las categorías del sitio sin base (catálogo local). */
+export const CATEGORIAS_LOCALES: CategoriaSitio[] = Object.entries(CATEGORIA_LABEL).map(
+  ([slug, nombre]) => ({ slug, nombre }),
+);
 
 export const GENERO_LABEL: Record<Genero, string> = {
   femenino: 'Femenino',
@@ -82,7 +99,10 @@ export const GENERO_LABEL: Record<Genero, string> = {
   unisex: 'Unisex',
 };
 
-/** Claves de la ficha técnica por categoría, en orden. */
+/**
+ * Claves de la ficha técnica por categoría, en orden. Una categoría que no
+ * está acá muestra los datos que tenga cargados el producto.
+ */
 export const FICHA_CLAVES: Record<Categoria, string[]> = {
   arabes: ['Género', 'Notas de salida', 'Notas de corazón', 'Notas de fondo', 'Presentación'],
   disenador: ['Género', 'Notas de salida', 'Notas de corazón', 'Notas de fondo', 'Presentación'],
@@ -90,6 +110,7 @@ export const FICHA_CLAVES: Record<Categoria, string[]> = {
   celulares: ['Capacidad', 'Color', 'Condición', 'Garantía'],
   parlantes: ['Batería', 'Resistencia al agua', 'Conectividad'],
   computadoras: ['Chip', 'Memoria', 'Almacenamiento', 'Pantalla'],
+  vapers: ['Tipo', 'Sabor', 'Caladas', 'Batería'],
 };
 
 export function esPerfume(c: FiltroCategoria): boolean {

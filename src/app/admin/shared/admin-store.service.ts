@@ -165,6 +165,12 @@ export class AdminStore {
   readonly categoriaPorId = computed(() => new Map(this.categorias().map((c) => [c.id, c])));
   readonly sinStock = computed(() => this.productos().filter((p) => p.stock === 0));
   readonly sinCosto = computed(() => this.productos().filter((p) => p.costo_usd === 0));
+  /** Productos que el sitio no muestra, con el motivo. */
+  readonly fueraDeLaWeb = computed(() =>
+    this.productos()
+      .map((p) => ({ p, motivo: this.motivoOculto(p) }))
+      .filter((x): x is { p: ProductoAdmin; motivo: string } => x.motivo !== null),
+  );
 
   get db() {
     return this.sb.client;
@@ -176,6 +182,18 @@ export class AdminStore {
 
   categoriaNombre(id: number): string {
     return this.categoriaPorId().get(id)?.nombre ?? '—';
+  }
+
+  /**
+   * Por qué un producto no se ve en la web (null si se ve). Mismos criterios
+   * que la vista catalogo_publico.
+   */
+  motivoOculto(p: ProductoAdmin): string | null {
+    if (!p.visible_en_web) return 'Oculto';
+    const c = this.categoriaPorId().get(p.categoria_id);
+    if (!c) return 'Sin categoría';
+    if (!c.visible_en_web) return 'Categoría oculta';
+    return null;
   }
 
   categoriaSlug(id: number): string {
@@ -271,6 +289,117 @@ export class AdminStore {
     } else {
       this.toast.ok(visible ? `“${p.nombre}” ya se ve en la web` : `“${p.nombre}” quedó oculto en la web`);
     }
+  }
+
+  // ── Categorías ─────────────────────────────────────────────
+
+  /** Productos cargados por categoría (para no borrar una que está en uso). */
+  readonly productosPorCategoria = computed(() => {
+    const m = new Map<number, number>();
+    for (const p of this.productos()) m.set(p.categoria_id, (m.get(p.categoria_id) ?? 0) + 1);
+    return m;
+  });
+
+  async crearCategoria(nombre: string, visible: boolean): Promise<boolean> {
+    const n = nombre.trim();
+    if (!n) return false;
+    const cats = this.categorias();
+    if (cats.some((c) => normalizarNombre(c.nombre) === normalizarNombre(n))) {
+      this.toast.error(`Ya existe la categoría “${n}”.`);
+      return false;
+    }
+    const slugs = new Set(cats.map((c) => c.slug));
+    const base = slugDe(n) || 'categoria';
+    let slug = base;
+    for (let i = 2; slugs.has(slug); i++) slug = `${base}-${i}`;
+    const orden = cats.reduce((m, c) => Math.max(m, c.orden), 0) + 1;
+
+    const { data, error } = await this.db
+      .from('categorias')
+      .insert({ slug, nombre: n, orden, visible_en_web: visible })
+      .select('*')
+      .single();
+    if (error || !data) {
+      this.toast.error(mensajeError(error, 'No se pudo crear la categoría.'));
+      return false;
+    }
+    this.categorias.update((l) => [...l, data]);
+    this.toast.ok(`Categoría “${n}” creada`);
+    return true;
+  }
+
+  async actualizarCategoria(
+    id: number,
+    cambios: Partial<Pick<Categoria, 'nombre' | 'visible_en_web'>>,
+  ): Promise<boolean> {
+    const antes = this.categorias().find((c) => c.id === id);
+    if (!antes) return false;
+    if (cambios.nombre !== undefined) {
+      cambios.nombre = cambios.nombre.trim();
+      if (!cambios.nombre || cambios.nombre === antes.nombre) return false;
+      if (this.categorias().some((c) => c.id !== id && normalizarNombre(c.nombre) === normalizarNombre(cambios.nombre!))) {
+        this.toast.error(`Ya existe la categoría “${cambios.nombre}”.`);
+        return false;
+      }
+    }
+    this.patchCategoria(id, cambios);
+    const { error } = await this.db.from('categorias').update(cambios).eq('id', id);
+    if (error) {
+      this.patchCategoria(id, antes);
+      this.toast.error(mensajeError(error, 'No se pudo guardar la categoría.'));
+      return false;
+    }
+    if (cambios.visible_en_web !== undefined) {
+      this.toast.ok(
+        cambios.visible_en_web ? `“${antes.nombre}” ya se ve en la web` : `“${antes.nombre}” quedó oculta en la web`,
+      );
+    } else {
+      this.toast.ok('Categoría guardada');
+    }
+    return true;
+  }
+
+  /** Sube o baja una categoría un lugar (cambia el orden de los chips del catálogo). */
+  async moverCategoria(id: number, dir: -1 | 1): Promise<void> {
+    const lista = [...this.categorias()].sort((a, b) => a.orden - b.orden || a.id - b.id);
+    const i = lista.findIndex((c) => c.id === id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= lista.length) return;
+    // Renumera 1..n para que no queden órdenes repetidos.
+    [lista[i], lista[j]] = [lista[j], lista[i]];
+    const antes = this.categorias();
+    const nuevas = lista.map((c, k) => ({ ...c, orden: k + 1 }));
+    const cambiadas = nuevas.filter((c) => antes.find((a) => a.id === c.id)?.orden !== c.orden);
+    this.categorias.set(nuevas);
+    const res = await Promise.all(
+      cambiadas.map((c) => this.db.from('categorias').update({ orden: c.orden }).eq('id', c.id)),
+    );
+    const error = res.find((r) => r.error)?.error;
+    if (error) {
+      this.categorias.set(antes);
+      this.toast.error(mensajeError(error, 'No se pudo cambiar el orden.'));
+    }
+  }
+
+  async eliminarCategoria(id: number): Promise<boolean> {
+    const c = this.categorias().find((x) => x.id === id);
+    if (!c) return false;
+    if (this.productosPorCategoria().get(id)) {
+      this.toast.error('Tiene productos cargados: pasalos a otra categoría antes de eliminarla.');
+      return false;
+    }
+    const { error } = await this.db.from('categorias').delete().eq('id', id);
+    if (error) {
+      this.toast.error(mensajeError(error, 'No se pudo eliminar la categoría.'));
+      return false;
+    }
+    this.categorias.update((l) => l.filter((x) => x.id !== id));
+    this.toast.ok(`Categoría “${c.nombre}” eliminada`);
+    return true;
+  }
+
+  private patchCategoria(id: number, cambios: Partial<Categoria>): void {
+    this.categorias.update((l) => l.map((c) => (c.id === id ? { ...c, ...cambios } : c)));
   }
 
   // ── Precios ────────────────────────────────────────────────
@@ -427,4 +556,16 @@ export class AdminStore {
     this.toast.ok(`“${p?.nombre ?? 'Producto'}” eliminado`);
     return true;
   }
+}
+
+function normalizarNombre(s: string): string {
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+/** "Perfumes de nicho" a "perfumes-de-nicho". El slug no cambia aunque se renombre la categoría. */
+export function slugDe(nombre: string): string {
+  return normalizarNombre(nombre)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40);
 }

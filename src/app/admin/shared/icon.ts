@@ -17,6 +17,8 @@ export type IconName =
   | 'basura'
   | 'izq'
   | 'der'
+  | 'arriba'
+  | 'abajo'
   | 'factura'
   | 'imprimir'
   | 'refrescar';
@@ -43,6 +45,8 @@ export type IconName =
         @case ('basura') { <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" /> }
         @case ('izq') { <path d="M15 18l-6-6 6-6" /> }
         @case ('der') { <path d="M9 18l6-6-6-6" /> }
+        @case ('arriba') { <path d="M18 15l-6-6-6 6" /> }
+        @case ('abajo') { <path d="M6 9l6 6 6-6" /> }
         @case ('factura') { <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z" /><path d="M9 8h6M9 12h6M9 16h3" /> }
         @case ('refrescar') { <path d="M21 12a9 9 0 11-2.6-6.4L21 8" /><path d="M21 3v5h-5" /> }
         @case ('imprimir') { <path d="M7 9V3h10v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M7 14h10v7H7z" /> }

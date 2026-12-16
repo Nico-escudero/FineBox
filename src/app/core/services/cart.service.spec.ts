@@ -15,7 +15,7 @@ describe('CartService: tope de stock', () => {
     localStorage.clear();
     catalogo = [];
     TestBed.configureTestingModule({
-      providers: [{ provide: ProductsSource, useValue: { fetchAll: async () => catalogo } }],
+      providers: [{ provide: ProductsSource, useValue: { fetchAll: async () => catalogo, fetchCategorias: async () => [] } }],
     });
     cart = TestBed.inject(CartService);
   });

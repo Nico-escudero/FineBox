@@ -35,6 +35,7 @@ const DESCRIPCION_BASE: Record<Categoria, string> = {
   parlantes: 'Parlante JBL original. Te confirmamos color y disponibilidad por WhatsApp.',
   computadoras: 'Te confirmamos especificaciones y disponibilidad por WhatsApp.',
 };
+const DESCRIPCION_GENERICA = 'Producto importado original. Te confirmamos disponibilidad y detalles por WhatsApp.';
 
 const CLOSE_MS = 200;
 
@@ -88,12 +89,14 @@ export class ProductModal {
   protected readonly estadoLabel = computed(() => STOCK_LABEL[this.estado()]);
   protected readonly waLink = computed(() => this.wa.productoInfo(this.product()));
   protected readonly descripcion = computed(
-    () => this.product().descripcion ?? DESCRIPCION_BASE[this.product().categoria],
+    () => this.product().descripcion ?? DESCRIPCION_BASE[this.product().categoria] ?? DESCRIPCION_GENERICA,
   );
 
   protected readonly ficha = computed<FilaFicha[]>(() => {
     const p = this.product();
-    return FICHA_CLAVES[p.categoria].map((clave) => {
+    // Categoría sin ficha definida: se muestra lo que tenga cargado el producto.
+    const claves = FICHA_CLAVES[p.categoria] ?? Object.keys(p.ficha ?? {});
+    return claves.map((clave) => {
       let valor = p.ficha?.[clave]?.trim() || null;
       if (!valor && clave === 'Género' && p.genero) valor = GENERO_LABEL[p.genero];
       if (!valor && clave === 'Tipo' && p.tipo) valor = p.tipo;

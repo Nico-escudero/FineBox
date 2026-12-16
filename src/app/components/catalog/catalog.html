@@ -28,7 +28,7 @@
     </div>
 
     <div class="chips" role="group" aria-label="Categorías">
-      @for (c of chips; track c.id) {
+      @for (c of chips(); track c.id) {
         <button
           type="button"
           class="chip"
