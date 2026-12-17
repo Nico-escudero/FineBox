@@ -28,6 +28,8 @@ export interface Product {
   foto?: string;
   descripcion?: string;
   ficha?: Record<string, string>;
+  /** Filas de la ficha en orden (sale de los campos de la categoría). Sin esto se usa FICHA_CLAVES. */
+  fichaClaves?: string[];
   /** Precio minorista en pesos (redondeado). Sin precio: se consulta por WhatsApp. */
   precio?: number;
 }
@@ -36,6 +38,7 @@ export interface Product {
 const MASCOTA: Record<Categoria, string> = {
   arabes: 'mascota-perfumes-arabes',
   disenador: 'mascota-perfumes-disenador',
+  nicho: 'mascota-perfumes-disenador',
   vs: 'mascota-victorias-secret',
   celulares: 'mascota-tecnologia',
   parlantes: 'mascota-tecnologia',
@@ -81,6 +84,7 @@ export const STOCK_LABEL: Record<StockEstado, string> = {
 export const CATEGORIA_LABEL: Record<Categoria, string> = {
   arabes: 'Perfumes árabes',
   disenador: 'Perfumes de diseñador',
+  nicho: 'Perfumes de nicho',
   vs: "Victoria's Secret",
   celulares: 'Celulares',
   parlantes: 'Parlantes',
@@ -104,8 +108,9 @@ export const GENERO_LABEL: Record<Genero, string> = {
  * está acá muestra los datos que tenga cargados el producto.
  */
 export const FICHA_CLAVES: Record<Categoria, string[]> = {
-  arabes: ['Género', 'Notas de salida', 'Notas de corazón', 'Notas de fondo', 'Presentación'],
-  disenador: ['Género', 'Notas de salida', 'Notas de corazón', 'Notas de fondo', 'Presentación'],
+  arabes: ['Género', 'Concentración', 'Notas de salida', 'Notas de corazón', 'Notas de fondo', 'Presentación'],
+  disenador: ['Género', 'Concentración', 'Notas de salida', 'Notas de corazón', 'Notas de fondo', 'Presentación'],
+  nicho: ['Género', 'Concentración', 'Notas de salida', 'Notas de corazón', 'Notas de fondo', 'Presentación'],
   vs: ['Tipo', 'Aroma', 'Presentación'],
   celulares: ['Capacidad', 'Color', 'Condición', 'Garantía'],
   parlantes: ['Batería', 'Resistencia al agua', 'Conectividad'],
@@ -113,6 +118,9 @@ export const FICHA_CLAVES: Record<Categoria, string[]> = {
   vapers: ['Tipo', 'Sabor', 'Caladas', 'Batería'],
 };
 
+/** Categorías de perfumes: piden género y presentación, y el catálogo filtra por género. */
+export const SLUGS_PERFUME: readonly string[] = ['arabes', 'disenador', 'nicho'];
+
 export function esPerfume(c: FiltroCategoria): boolean {
-  return c === 'arabes' || c === 'disenador';
+  return SLUGS_PERFUME.includes(c);
 }

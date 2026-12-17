@@ -18,6 +18,9 @@
       @for (s of segmentos; track s.id) {
         <button type="button" [class.on]="seg() === s.id" [attr.aria-pressed]="seg() === s.id" (click)="setSeg(s.id)">
           {{ s.label }}
+          @if (s.id === 'incompletos' && store.faltantes().size) {
+            <span class="seg-n num">{{ store.faltantes().size }}</span>
+          }
         </button>
       }
     </div>
@@ -62,6 +65,18 @@
                   <button type="button" class="pn-btn" (click)="abrir(p)" [attr.aria-label]="'Editar ' + nombre(p)">
                     {{ nombre(p) }}
                   </button>
+                  @if (store.faltantes().get(p.id); as falta) {
+                    <button
+                      type="button"
+                      class="falta"
+                      (click)="abrir(p)"
+                      [attr.title]="'Falta: ' + falta.join(', ')"
+                      [attr.aria-label]="'A ' + nombre(p) + ' le falta: ' + falta.join(', ')"
+                    >
+                      <ad-icon name="alerta" />
+                      Faltan {{ falta.length }}
+                    </button>
+                  }
                 </div>
               </td>
               <td class="cat">{{ store.categoriaNombre(p.categoria_id) }}</td>
@@ -88,19 +103,16 @@
                 </label>
               </td>
               <td class="r acc">
-                @if (borrandoId() === p.id) {
-                  <div class="del-conf" role="group" [attr.aria-label]="'Confirmar eliminar ' + nombre(p)">
-                    <span>¿Eliminar?</span>
-                    <button type="button" class="btn b-line del-sm" (click)="borrandoId.set(null)">No</button>
-                    <button type="button" class="btn b-bad-solid del-sm" [disabled]="eliminando()" (click)="eliminar(p)">
-                      {{ eliminando() ? 'Eliminando…' : 'Sí' }}
-                    </button>
-                  </div>
-                } @else {
-                  <button type="button" class="del-btn" (click)="borrandoId.set(p.id)" [attr.aria-label]="'Eliminar ' + nombre(p)" title="Eliminar">
-                    <ad-icon name="basura" />
-                  </button>
-                }
+                <button
+                  type="button"
+                  class="del-btn"
+                  [disabled]="eliminandoId() === p.id"
+                  (click)="eliminar(p)"
+                  [attr.aria-label]="'Eliminar ' + nombre(p)"
+                  title="Eliminar"
+                >
+                  <ad-icon name="basura" />
+                </button>
               </td>
             </tr>
           } @empty {

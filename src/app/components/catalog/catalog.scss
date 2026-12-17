@@ -115,20 +115,24 @@
 
 .chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  overflow-x: auto;
   padding: 4px 2px 6px;
   margin: 0 -2px;
-  scrollbar-width: none;
 
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
+  /* En celular, una sola fila que se desliza con el dedo. En compu bajan de línea
+     para que con el mouse se vean todas. */
   @include bp.mobile {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
     margin: 0 -20px;
     padding: 4px 20px 6px;
     scroll-padding: 0 20px;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 }
 

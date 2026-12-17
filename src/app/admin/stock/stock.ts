@@ -7,12 +7,13 @@ import {
   estadoStock,
   nombreCompleto,
 } from '../shared/admin-store.service';
+import { ConfirmService } from '../shared/confirm.service';
 import { normalizar } from '../shared/csv';
 import { Icon } from '../shared/icon';
 import { Paginador, paginar } from '../shared/paginador';
 import { ProductDrawer } from './product-drawer';
 
-type Filtro = 'todos' | 'ultimas' | 'sin-stock' | 'ocultos';
+type Filtro = 'todos' | 'ultimas' | 'sin-stock' | 'ocultos' | 'incompletos';
 
 @Component({
   selector: 'ad-stock',
@@ -23,6 +24,7 @@ type Filtro = 'todos' | 'ultimas' | 'sin-stock' | 'ocultos';
 export class Stock {
   protected readonly store = inject(AdminStore);
   private readonly router = inject(Router);
+  private readonly confirm = inject(ConfirmService);
 
   /** ?filtro=sin-stock | ultimas | ocultos (desde el Resumen). */
   readonly filtro = input<string>();
@@ -32,9 +34,8 @@ export class Stock {
   protected readonly seg = signal<Filtro>('todos');
   protected readonly editandoId = signal<string | null>(null);
   protected readonly pagina = signal(1);
-  /** Fila que está pidiendo confirmación para eliminar. */
-  protected readonly borrandoId = signal<string | null>(null);
-  protected readonly eliminando = signal(false);
+  /** Fila que se está eliminando. */
+  protected readonly eliminandoId = signal<string | null>(null);
   protected readonly estadoLabel = ESTADO_LABEL;
   protected readonly estado = estadoStock;
   protected readonly nombre = nombreCompleto;
@@ -44,6 +45,7 @@ export class Stock {
     { id: 'ultimas', label: 'Últimas unidades' },
     { id: 'sin-stock', label: 'Sin stock' },
     { id: 'ocultos', label: 'No se ven en la web' },
+    { id: 'incompletos', label: 'Incompletos' },
   ];
 
   protected readonly filtrados = computed(() => {
@@ -60,7 +62,9 @@ export class Stock {
             ? p.stock === 0
             : seg === 'ocultos'
               ? this.store.motivoOculto(p) !== null
-              : true,
+              : seg === 'incompletos'
+                ? this.store.faltantes().has(p.id)
+                : true,
       )
       .filter((p) => !q || normalizar(`${p.marca ?? ''} ${p.nombre} ${this.store.categoriaNombre(p.categoria_id)}`).includes(q));
   });
@@ -75,7 +79,7 @@ export class Stock {
   constructor() {
     effect(() => {
       const f = this.filtro();
-      if (f === 'sin-stock' || f === 'ultimas' || f === 'ocultos') {
+      if (f === 'sin-stock' || f === 'ultimas' || f === 'ocultos' || f === 'incompletos') {
         this.seg.set(f);
         untracked(() => this.pagina.set(1));
       }
@@ -112,10 +116,14 @@ export class Stock {
   }
 
   protected async eliminar(p: ProductoAdmin): Promise<void> {
-    this.eliminando.set(true);
+    const ok = await this.confirm.pedir({
+      titulo: `¿Eliminar “${this.nombre(p)}”?`,
+      texto: 'Se borra el producto, su costo, sus fotos y su historial de stock. No se puede deshacer.',
+    });
+    if (!ok) return;
+    this.eliminandoId.set(p.id);
     await this.store.eliminarProducto(p.id);
-    this.eliminando.set(false);
-    this.borrandoId.set(null);
+    this.eliminandoId.set(null);
   }
 
   protected abrir(p: ProductoAdmin): void {

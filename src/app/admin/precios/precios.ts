@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AdminStore, Pasador, ProductoAdmin, nombreCompleto, nombrePasador } from '../shared/admin-store.service';
 import { normalizar, parsearNumero } from '../shared/csv';
+import { ConfirmService } from '../shared/confirm.service';
 import { Icon } from '../shared/icon';
 import { Paginador, paginar } from '../shared/paginador';
 import { ConfigPrecios, calcularPrecios, formato } from '../shared/precios';
@@ -25,6 +26,7 @@ const DEBOUNCE_MS = 600;
 })
 export class PreciosPage {
   protected readonly store = inject(AdminStore);
+  private readonly confirm = inject(ConfirmService);
   protected readonly fmt = formato;
   protected readonly nombre = nombreCompleto;
 
@@ -255,7 +257,12 @@ export class PreciosPage {
   }
 
   protected async quitarPasador(x: Pasador): Promise<void> {
-    if (!confirm(`¿Sacar el pasador ${x.nombre} de la lista? Los productos que ya lo usan no cambian.`)) return;
+    const ok = await this.confirm.pedir({
+      titulo: `¿Sacar el pasador ${x.nombre}?`,
+      texto: 'Sale de la lista. Los productos que ya lo usan no cambian.',
+      aceptar: 'Sí, sacar',
+    });
+    if (!ok) return;
     await this.store.eliminarPasador(x.id);
   }
 

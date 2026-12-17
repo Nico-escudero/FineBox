@@ -1,10 +1,42 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { SupabaseService, mensajeError } from '../../core/supabase/supabase.service';
+import { SLUGS_PERFUME } from '../../core/models/product.model';
 import { Json, Tables } from '../../core/supabase.types';
 import { ConfigPrecios } from './precios';
 import { ToastService } from './toast.service';
 
 export type Categoria = Tables<'categorias'>;
+
+/** Campo de la ficha técnica de una categoría (se edita en Ajustes). */
+export interface CampoFicha {
+  /** Clave en productos.ficha_tecnica. No cambia aunque se renombre la etiqueta. */
+  key: string;
+  label: string;
+  placeholder: string;
+}
+
+/** Lee categorias.campos sin confiar en la forma del JSON. */
+export function camposDe(c: Pick<Categoria, 'campos'> | undefined | null): CampoFicha[] {
+  const raw = c?.campos;
+  if (!Array.isArray(raw)) return [];
+  const out: CampoFicha[] = [];
+  for (const x of raw) {
+    if (!x || typeof x !== 'object' || Array.isArray(x)) continue;
+    const { key, label, placeholder } = x as Record<string, unknown>;
+    if (typeof key !== 'string' || !key || typeof label !== 'string' || !label) continue;
+    out.push({ key, label, placeholder: typeof placeholder === 'string' ? placeholder : '' });
+  }
+  return out;
+}
+
+/** Clave de ficha a partir de la etiqueta: "Color del marco" → "color_marco"... sin repetir. */
+export function claveCampo(label: string, usadas: Iterable<string>): string {
+  const set = new Set(usadas);
+  const base = slugDe(label).replace(/-/g, '_') || 'campo';
+  let k = base;
+  for (let i = 2; set.has(k); i++) k = `${base}_${i}`;
+  return k;
+}
 
 /** Pasador del catálogo: % sobre el costo o monto fijo en pesos por unidad. */
 export interface Pasador {
@@ -164,6 +196,29 @@ export class AdminStore {
 
   readonly categoriaPorId = computed(() => new Map(this.categorias().map((c) => [c.id, c])));
   readonly sinStock = computed(() => this.productos().filter((p) => p.stock === 0));
+
+  /**
+   * Lo que le falta completar a cada producto (solo los que tienen algo):
+   * marca, descripción, costo, género y presentación en perfumes, y los
+   * campos de la ficha de su categoría. La foto no cuenta: se ve en la lista.
+   */
+  readonly faltantes = computed(() => {
+    const m = new Map<string, string[]>();
+    for (const p of this.productos()) {
+      const cat = this.categoriaPorId().get(p.categoria_id);
+      const slug = cat?.slug ?? '';
+      const perfume = SLUGS_PERFUME.includes(slug);
+      const f: string[] = [];
+      if (!p.marca?.trim()) f.push('Marca');
+      if (!p.costo_usd) f.push('Costo');
+      if (perfume && !p.genero) f.push('Género');
+      for (const c of camposDe(cat)) if (!p.ficha_tecnica[c.key]?.trim()) f.push(c.label);
+      if ((perfume || slug === 'vs') && !p.presentacion?.trim()) f.push('Presentación');
+      if (!p.descripcion?.trim()) f.push('Descripción');
+      if (f.length) m.set(p.id, f);
+    }
+    return m;
+  });
   readonly sinCosto = computed(() => this.productos().filter((p) => p.costo_usd === 0));
   /** Productos que el sitio no muestra, con el motivo. */
   readonly fueraDeLaWeb = computed(() =>
@@ -194,6 +249,31 @@ export class AdminStore {
     if (!c) return 'Sin categoría';
     if (!c.visible_en_web) return 'Categoría oculta';
     return null;
+  }
+
+  camposCategoria(id: number | null | undefined): CampoFicha[] {
+    return id ? camposDe(this.categoriaPorId().get(id)) : [];
+  }
+
+  /** Guarda la lista de campos de la ficha de una categoría. */
+  async guardarCampos(id: number, campos: CampoFicha[]): Promise<boolean> {
+    const antes = this.categorias().find((c) => c.id === id);
+    if (!antes) return false;
+    const limpios = campos
+      .map((c) => ({ key: c.key, label: c.label.trim(), placeholder: c.placeholder.trim() }))
+      .filter((c) => c.label);
+    this.patchCategoria(id, { campos: limpios as unknown as Json });
+    const { error } = await this.db
+      .from('categorias')
+      .update({ campos: limpios as unknown as Json })
+      .eq('id', id);
+    if (error) {
+      this.patchCategoria(id, { campos: antes.campos });
+      this.toast.error(mensajeError(error, 'No se pudieron guardar los campos.'));
+      return false;
+    }
+    this.toast.ok(`Campos de “${antes.nombre}” guardados`);
+    return true;
   }
 
   categoriaSlug(id: number): string {
@@ -539,6 +619,17 @@ export class AdminStore {
       const r = await this.db.from('producto_costos').update({ costo_usd: costo }).eq('producto_id', id);
       if (r.error) throw r.error;
     }
+  }
+
+  /** Guarda datos de ficha sueltos (carga en lote) y actualiza la lista sin recargar. */
+  async completarDatos(
+    id: string,
+    cambios: Partial<Pick<ProductoAdmin, 'marca' | 'genero' | 'presentacion' | 'descripcion' | 'ficha_tecnica'>>,
+  ): Promise<boolean> {
+    const { error } = await this.db.from('productos').update(cambios).eq('id', id);
+    if (error) return false;
+    this.productos.update((l) => l.map((p) => (p.id === id ? { ...p, ...cambios } : p)));
+    return true;
   }
 
   async eliminarProducto(id: string): Promise<boolean> {

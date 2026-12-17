@@ -21,7 +21,11 @@ export type IconName =
   | 'abajo'
   | 'factura'
   | 'imprimir'
-  | 'refrescar';
+  | 'refrescar'
+  | 'mail'
+  | 'candado'
+  | 'ojo'
+  | 'ojo-off';
 
 /** Íconos de línea del panel. Decorativos: el texto o aria-label lo pone el botón. */
 @Component({
@@ -49,6 +53,10 @@ export type IconName =
         @case ('abajo') { <path d="M6 9l6 6 6-6" /> }
         @case ('factura') { <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z" /><path d="M9 8h6M9 12h6M9 16h3" /> }
         @case ('refrescar') { <path d="M21 12a9 9 0 11-2.6-6.4L21 8" /><path d="M21 3v5h-5" /> }
+        @case ('mail') { <rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /> }
+        @case ('candado') { <rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 018 0v4" /> }
+        @case ('ojo') { <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /> }
+        @case ('ojo-off') { <path d="M9.9 5.2A10 10 0 0112 5c6.5 0 10 7 10 7a17 17 0 01-2.4 3.4M6.6 6.6A17 17 0 002 12s3.5 7 10 7a9.7 9.7 0 005.4-1.6" /><path d="M9.9 9.9a3 3 0 004.2 4.2M3 3l18 18" /> }
         @case ('imprimir') { <path d="M7 9V3h10v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M7 14h10v7H7z" /> }
       }
     </svg>

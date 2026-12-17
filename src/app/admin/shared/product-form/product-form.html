@@ -2,7 +2,13 @@
   <div class="panel">
     <!-- Datos del producto -->
     <fieldset class="fsec" style="border: 0; margin: 0; min-width: 0">
-      <h3>Datos del producto</h3>
+      <div class="full fsec-hd">
+        <h3>Datos del producto</h3>
+        <button type="button" class="btn b-line btn-chico" (click)="abrirPegar()">
+          <ad-icon name="cargar" />
+          Pegar ficha
+        </button>
+      </div>
 
       <div class="fl full">
         <label [for]="uid + '-nombre'">Nombre *</label>
@@ -23,7 +29,18 @@
 
       <div class="fl">
         <label [for]="uid + '-marca'">Marca</label>
-        <input [id]="uid + '-marca'" class="inp" formControlName="marca" placeholder="Ej.: Lattafa" autocomplete="off" />
+        <input
+          [id]="uid + '-marca'"
+          class="inp"
+          formControlName="marca"
+          placeholder="Ej.: Lattafa"
+          autocomplete="off"
+          [class.err]="errorLargo(form.controls.marca)"
+          [attr.aria-invalid]="!!errorLargo(form.controls.marca)"
+        />
+        @if (errorLargo(form.controls.marca); as e) {
+          <span class="errmsg">{{ e }}</span>
+        }
       </div>
 
       <div class="fl">
@@ -60,14 +77,34 @@
       @if (esOtro()) {
         <div class="fl">
           <label [for]="uid + '-otro'">¿Qué tipo?</label>
-          <input [id]="uid + '-otro'" class="inp" formControlName="tipo_otro" placeholder="Ej.: Perfume de autos" />
+          <input
+            [id]="uid + '-otro'"
+            class="inp"
+            formControlName="tipo_otro"
+            placeholder="Ej.: Perfume de autos"
+            [class.err]="errorLargo(form.controls.tipo_otro)"
+            [attr.aria-invalid]="!!errorLargo(form.controls.tipo_otro)"
+          />
+          @if (errorLargo(form.controls.tipo_otro); as e) {
+            <span class="errmsg">{{ e }}</span>
+          }
         </div>
       }
 
       @if (!presentacionEnFicha()) {
         <div class="fl">
           <label [for]="uid + '-pres'">Presentación</label>
-          <input [id]="uid + '-pres'" class="inp" formControlName="presentacion" placeholder="Ej.: Caja sellada" />
+          <input
+            [id]="uid + '-pres'"
+            class="inp"
+            formControlName="presentacion"
+            placeholder="Ej.: Caja sellada"
+            [class.err]="errorLargo(form.controls.presentacion)"
+            [attr.aria-invalid]="!!errorLargo(form.controls.presentacion)"
+          />
+          @if (errorLargo(form.controls.presentacion); as e) {
+            <span class="errmsg">{{ e }}</span>
+          }
         </div>
       }
 
@@ -78,7 +115,12 @@
           class="inp ta"
           formControlName="descripcion"
           placeholder="Dos o tres líneas que ayuden a decidir. Si lo dejás vacío, la web muestra un texto genérico."
+          [class.err]="errorLargo(form.controls.descripcion)"
+          [attr.aria-invalid]="!!errorLargo(form.controls.descripcion)"
         ></textarea>
+        @if (errorLargo(form.controls.descripcion); as e) {
+          <span class="errmsg">{{ e }}</span>
+        }
       </div>
 
       <!-- Fotos -->
@@ -89,7 +131,13 @@
         (dragleave)="arrastrando.set(false)"
         (drop)="onDrop($event)"
       >
-        <span class="thumb"><ad-icon name="foto" /></span>
+        <span class="thumb" [class.con-foto]="fotos().length">
+          @if (fotos()[0]; as f) {
+            <img [src]="f.url" alt="Foto del producto" />
+          } @else {
+            <ad-icon name="foto" />
+          }
+        </span>
         <div>
           <b>{{ procesandoFotos() ? 'Procesando foto…' : fotos().length ? 'Arrastrá otra para cambiarla' : 'Arrastrá la foto acá' }}</b>
           <span>Una sola foto. JPG, PNG o WEBP; se convierte a WEBP de 1200 px.</span>
@@ -104,54 +152,33 @@
             (change)="onFileInput($event)"
           />
         </label>
+        @if (fotos().length) {
+          <button type="button" class="ico-btn drop-del" aria-label="Borrar foto" title="Borrar foto" (click)="quitarFoto(0)">
+            <ad-icon name="basura" />
+          </button>
+        }
       </div>
 
-      @if (fotos().length) {
-        <ul class="fotos" aria-label="Fotos del producto">
-          @for (f of fotos(); track f.key; let i = $index, first = $first, last = $last) {
-            <li class="foto">
-              <img [src]="f.url" [alt]="'Foto ' + (i + 1)" />
-              @if (first && !last) {
-                <span class="principal">Principal</span>
-              }
-              <button type="button" class="fb foto-del" [attr.aria-label]="'Borrar foto ' + (i + 1)" (click)="quitarFoto(i)">
-                <ad-icon name="basura" />
-              </button>
-              @if (!(first && last)) {
-                <div class="foto-mov">
-                  <button
-                    type="button"
-                    class="fb"
-                    [disabled]="first"
-                    [attr.aria-label]="'Mover foto ' + (i + 1) + ' a la izquierda'"
-                    (click)="moverFoto(i, -1)"
-                  >
-                    <ad-icon name="izq" />
-                  </button>
-                  <button
-                    type="button"
-                    class="fb"
-                    [disabled]="last"
-                    [attr.aria-label]="'Mover foto ' + (i + 1) + ' a la derecha'"
-                    (click)="moverFoto(i, 1)"
-                  >
-                    <ad-icon name="der" />
-                  </button>
-                </div>
-              }
-            </li>
-          }
-        </ul>
-      }
     </fieldset>
 
     <!-- Ficha técnica -->
-    <fieldset class="fsec" style="border: 0; margin: 0; min-width: 0" formGroupName="ficha">
+    <fieldset class="fsec" style="border: 0; margin: 0; min-width: 0">
       <h3>Ficha técnica <span class="h3-hint">Se muestra cuando tocan el producto en la web</span></h3>
       @for (c of camposFicha(); track c.key) {
-        <div class="fl" [class.full]="c.full">
+        <div class="fl">
           <label [for]="uid + '-' + c.key">{{ c.label }}</label>
-          <input [id]="uid + '-' + c.key" class="inp" [formControlName]="c.key" [placeholder]="c.placeholder" autocomplete="off" />
+          <input
+            [id]="uid + '-' + c.key"
+            class="inp"
+            [formControl]="fichaCtrl(c.key)"
+            [placeholder]="c.placeholder"
+            autocomplete="off"
+            [class.err]="errorLargo(fichaCtrl(c.key))"
+            [attr.aria-invalid]="!!errorLargo(fichaCtrl(c.key))"
+          />
+          @if (errorLargo(fichaCtrl(c.key)); as e) {
+            <span class="errmsg">{{ e }}</span>
+          }
         </div>
       }
       @if (presentacionEnFicha()) {
@@ -163,13 +190,18 @@
             [formControl]="form.controls.presentacion"
             placeholder="Ej.: 100 ml"
             autocomplete="off"
+            [class.err]="errorLargo(form.controls.presentacion)"
+            [attr.aria-invalid]="!!errorLargo(form.controls.presentacion)"
           />
+          @if (errorLargo(form.controls.presentacion); as e) {
+            <span class="errmsg">{{ e }}</span>
+          }
         </div>
       }
       @if (!categoriaSlug()) {
         <p class="note full" style="margin: 0">Elegí la categoría y aparecen los campos que corresponden.</p>
       } @else if (!camposFicha().length && !presentacionEnFicha()) {
-        <p class="note full" style="margin: 0">Esta categoría no lleva ficha técnica.</p>
+        <p class="note full" style="margin: 0">Esta categoría todavía no tiene campos. Se agregan en Ajustes → Categorías.</p>
       }
     </fieldset>
 
@@ -292,3 +324,32 @@
     </div>
   </aside>
 </form>
+
+<!-- Pegar ficha: JSON o texto "Campo: valor" de Gemini/ChatGPT -->
+<dialog #dlgPegar class="cf pf" aria-labelledby="pf-tit" (click)="$event.target === $any(dlgPegar) && cerrarPegar()">
+  <div class="cf-box">
+    <h2 id="pf-tit">Pegar ficha</h2>
+    <p>
+      Pegá lo que te dio Gemini (JSON o líneas “Campo: valor”) y se reparte en cada campo. Elegí la categoría antes
+      para que se completen también los campos de su ficha.
+    </p>
+    <textarea
+      class="inp ta pf-txt"
+      rows="10"
+      placeholder='{ "Nombre": "Club de Nuit Blue Iconic", "Marca": "Armaf", "Notas de salida": "Pomelo, limón" }'
+      aria-label="Ficha para pegar"
+      [value]="textoPegado()"
+      (input)="textoPegado.set($any($event.target).value)"
+    ></textarea>
+    <details class="pf-pedido">
+      <summary>¿Qué le pido a Gemini?</summary>
+      <pre>{{ pedidoIA() }}</pre>
+    </details>
+    <div class="cf-act pf-act">
+      <button type="button" class="btn b-line" (click)="copiarPedido()">Copiar pedido para Gemini</button>
+      <span class="pf-esp"></span>
+      <button type="button" class="btn b-line" (click)="cerrarPegar()">Cancelar</button>
+      <button type="button" class="btn b-or" [disabled]="!textoPegado().trim()" (click)="aplicarPegado()">Completar campos</button>
+    </div>
+  </div>
+</dialog>

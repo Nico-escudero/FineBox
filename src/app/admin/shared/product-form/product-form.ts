@@ -2,6 +2,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  afterNextRender,
+  Injector,
   computed,
   effect,
   inject,
@@ -9,6 +12,7 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
@@ -20,6 +24,7 @@ import {
   ValidationErrors,
   Validators,
 } from '@angular/forms';
+import { SLUGS_PERFUME } from '../../../core/models/product.model';
 import { mensajeError } from '../../../core/supabase/supabase.service';
 import {
   AdminStore,
@@ -30,75 +35,22 @@ import {
 } from '../admin-store.service';
 import { parsearNumero } from '../csv';
 import { MAX_FOTOS, TIPOS_FOTO, aWebp, rutaFoto } from '../fotos';
+import { ConfirmService } from '../confirm.service';
+import {
+  generoDe,
+  leerFichaPegada,
+  nombreSinConcentracion,
+  normalizarEtiqueta,
+  separarConcentracion,
+  separarGenero,
+  sinPuntoFinal,
+} from '../pegar-ficha';
 import { Icon } from '../icon';
 import { calcularPrecios, formato } from '../precios';
 import { ToastService } from '../toast.service';
 
-// ── Ficha técnica por categoría ─────────────────────────────
-
-const FICHA_KEYS = [
-  'notas_salida',
-  'notas_corazon',
-  'notas_fondo',
-  'familia_olfativa',
-  'aroma',
-  'capacidad',
-  'color',
-  'condicion',
-  'garantia',
-  'bateria',
-  'resistencia_agua',
-  'conectividad',
-  'chip',
-  'memoria',
-  'almacenamiento',
-  'pantalla',
-  'sabor',
-  'caladas',
-] as const;
-type FichaKey = (typeof FICHA_KEYS)[number];
-
-interface CampoFicha {
-  key: FichaKey;
-  label: string;
-  placeholder: string;
-  full?: boolean;
-}
-
-const PERFUME: CampoFicha[] = [
-  { key: 'notas_salida', label: 'Notas de salida', placeholder: 'Ej.: bergamota, pimienta rosa' },
-  { key: 'notas_corazon', label: 'Notas de corazón', placeholder: 'Ej.: lavanda, jazmín' },
-  { key: 'notas_fondo', label: 'Notas de fondo', placeholder: 'Ej.: vainilla, ámbar' },
-  { key: 'familia_olfativa', label: 'Familia olfativa', placeholder: 'Ej.: Oriental especiada' },
-];
-
-const FICHA_POR_CATEGORIA: Record<string, CampoFicha[]> = {
-  arabes: PERFUME,
-  disenador: PERFUME,
-  vs: [{ key: 'aroma', label: 'Aroma', placeholder: 'Ej.: vainilla y sándalo' }],
-  celulares: [
-    { key: 'capacidad', label: 'Capacidad', placeholder: 'Ej.: 128 GB' },
-    { key: 'color', label: 'Color', placeholder: 'Ej.: Negro espacial' },
-    { key: 'condicion', label: 'Condición', placeholder: 'Ej.: Nuevo sellado' },
-    { key: 'garantia', label: 'Garantía', placeholder: 'Ej.: 12 meses' },
-  ],
-  parlantes: [
-    { key: 'bateria', label: 'Batería', placeholder: 'Ej.: hasta 12 h' },
-    { key: 'resistencia_agua', label: 'Resistencia al agua', placeholder: 'Ej.: IP67' },
-    { key: 'conectividad', label: 'Conectividad', placeholder: 'Ej.: Bluetooth 5.3', full: true },
-  ],
-  computadoras: [
-    { key: 'chip', label: 'Chip', placeholder: 'Ej.: Apple M3' },
-    { key: 'memoria', label: 'Memoria', placeholder: 'Ej.: 16 GB' },
-    { key: 'almacenamiento', label: 'Almacenamiento', placeholder: 'Ej.: 512 GB SSD' },
-    { key: 'pantalla', label: 'Pantalla', placeholder: 'Ej.: 13,6" Liquid Retina' },
-  ],
-  vapers: [
-    { key: 'sabor', label: 'Sabor', placeholder: 'Ej.: Sandía ice' },
-    { key: 'caladas', label: 'Caladas', placeholder: 'Ej.: 40.000' },
-    { key: 'bateria', label: 'Batería', placeholder: 'Ej.: Recargable USB-C' },
-  ],
-};
+// ── Género / tipo por categoría ─────────────────────────────
+// Los campos de la ficha técnica viven en categorias.campos (se editan en Ajustes).
 
 const GENEROS = ['Femenino', 'Masculino', 'Unisex'];
 /** Tipos sugeridos por categoría (los perfumes usan género). */
@@ -114,6 +66,7 @@ const TIPOS_POR_CATEGORIA: Record<string, string[]> = {
 const MASCOTA: Record<string, string> = {
   arabes: 'mascota-perfumes-arabes',
   disenador: 'mascota-perfumes-disenador',
+  nicho: 'mascota-perfumes-disenador',
   vs: 'mascota-victorias-secret',
   celulares: 'mascota-tecnologia',
   parlantes: 'mascota-tecnologia',
@@ -121,7 +74,7 @@ const MASCOTA: Record<string, string> = {
 };
 const OTRO = 'Otro';
 
-const esPerfume = (slug: string) => slug === 'arabes' || slug === 'disenador';
+const esPerfume = (slug: string) => SLUGS_PERFUME.includes(slug);
 
 const ESTADO_WEB = (stock: number) =>
   stock > 2 ? 'Disponible' : stock > 0 ? 'Últimas unidades' : 'A pedido';
@@ -155,7 +108,7 @@ interface FotoItem {
   blob?: Blob;
 }
 
-type FichaGroup = FormGroup<Record<FichaKey, FormControl<string>>>;
+type FichaGroup = FormGroup<Record<string, FormControl<string>>>;
 
 @Component({
   selector: 'ad-product-form',
@@ -167,6 +120,9 @@ type FichaGroup = FormGroup<Record<FichaKey, FormControl<string>>>;
 export class ProductForm {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly toast = inject(ToastService);
+  private readonly confirm = inject(ConfirmService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   protected readonly store = inject(AdminStore);
 
   /** Producto a editar. Sin producto, el formulario carga uno nuevo. */
@@ -184,14 +140,10 @@ export class ProductForm {
     categoria_id: this.fb.control<number | null>(null, Validators.required),
     genero_tipo: [''],
     tipo_otro: ['', Validators.maxLength(60)],
-    presentacion: ['', Validators.maxLength(60)],
+    presentacion: ['', Validators.maxLength(160)],
     descripcion: ['', Validators.maxLength(600)],
-    ficha: this.fb.group(
-      Object.fromEntries(FICHA_KEYS.map((k) => [k, this.fb.control('', Validators.maxLength(160))])) as Record<
-        FichaKey,
-        FormControl<string>
-      >,
-    ) as FichaGroup,
+    // Se completa sola con los campos de cada categoría (ver fichaCtrl).
+    ficha: new FormGroup({}) as FichaGroup,
     costo_usd: ['', numeroMayorIgualCero],
     stock_inicial: ['', enteroMayorIgualCero],
     visible_en_web: [true],
@@ -215,7 +167,7 @@ export class ProductForm {
     return id ? this.store.categoriaSlug(id) : '';
   });
   protected readonly perfume = computed(() => esPerfume(this.categoriaSlug()));
-  protected readonly camposFicha = computed(() => FICHA_POR_CATEGORIA[this.categoriaSlug()] ?? []);
+  protected readonly camposFicha = computed(() => this.store.camposCategoria(this.valor().categoria_id));
   protected readonly presentacionEnFicha = computed(() => this.perfume() || this.categoriaSlug() === 'vs');
 
   protected readonly opcionesGeneroTipo = computed(() => {
@@ -294,7 +246,7 @@ export class ProductForm {
       tipo_otro: '',
       presentacion: p.presentacion ?? '',
       descripcion: p.descripcion ?? '',
-      ficha: Object.fromEntries(FICHA_KEYS.map((k) => [k, p.ficha_tecnica[k] ?? ''])),
+      ficha: this.valoresFicha(p),
       costo_usd: p.costo_usd ? String(p.costo_usd).replace('.', ',') : '',
       stock_inicial: '',
       visible_en_web: p.visible_en_web,
@@ -336,6 +288,185 @@ export class ProductForm {
       case 'stock_inicial':
         return 'Poné un número entero mayor o igual a 0';
     }
+  }
+
+  /** Error de largo (marca, presentación, descripción, ficha…). */
+  protected errorLargo(c: AbstractControl): string | null {
+    if (c.valid || !(c.touched || this.intentoGuardar())) return null;
+    const e = c.errors?.['maxlength'] as { requiredLength: number; actualLength: number } | undefined;
+    return e ? `Máximo ${e.requiredLength} caracteres (tiene ${e.actualLength}).` : 'Revisá este campo.';
+  }
+
+  /**
+   * Solo cuentan los campos que se ven: la ficha de otra categoría o "¿Qué tipo?"
+   * oculto no se guardan, así que no frenan el guardado.
+   */
+  private hayErroresVisibles(): boolean {
+    const c = this.form.controls;
+    const ocultos = new Set<AbstractControl>([c.ficha]);
+    if (!this.esOtro()) ocultos.add(c.tipo_otro);
+    const base = Object.values(c).some((ctrl) => !ocultos.has(ctrl) && ctrl.invalid);
+    return base || this.camposFicha().some((f) => this.fichaCtrl(f.key).invalid);
+  }
+
+  /** Control de un campo de la ficha; lo crea la primera vez que se pide. */
+  protected fichaCtrl(key: string): FormControl<string> {
+    const g = this.form.controls.ficha;
+    let c = g.controls[key];
+    if (!c) {
+      c = new FormControl('', { nonNullable: true, validators: Validators.maxLength(160) });
+      // Sin evento: se llama desde la plantilla.
+      g.addControl(key, c, { emitEvent: false });
+    }
+    return c;
+  }
+
+  /** Valores de la ficha para reset(): todo lo que tiene el producto más los campos de su categoría. */
+  private valoresFicha(p: ProductoAdmin): Record<string, string> {
+    const keys = new Set([...Object.keys(p.ficha_tecnica), ...this.store.camposCategoria(p.categoria_id).map((c) => c.key)]);
+    // reset() deja vacíos los controles que no vienen en el objeto: se incluyen todos.
+    for (const k of Object.keys(this.form.controls.ficha.controls)) keys.add(k);
+    const out: Record<string, string> = {};
+    for (const k of keys) {
+      this.fichaCtrl(k);
+      out[k] = p.ficha_tecnica[k] ?? '';
+    }
+    return out;
+  }
+
+  // ── Pegar ficha (JSON o texto de Gemini/ChatGPT) ──
+  private readonly dlgPegar = viewChild<ElementRef<HTMLDialogElement>>('dlgPegar');
+  protected readonly textoPegado = signal('');
+
+  protected abrirPegar(): void {
+    this.textoPegado.set('');
+    this.dlgPegar()?.nativeElement.showModal();
+  }
+
+  protected cerrarPegar(): void {
+    this.dlgPegar()?.nativeElement.close();
+  }
+
+  /** Pedido listo para pegar en Gemini, con las claves exactas de esta categoría. */
+  protected readonly pedidoIA = computed(() => {
+    const v = this.valor();
+    const catId = v.categoria_id ?? null;
+    const producto = [v.marca?.trim(), v.nombre?.trim()].filter(Boolean).join(' ') || '[nombre del producto]';
+    const plantilla: Record<string, string> = {
+      Nombre: 'Solo el nombre del producto: sin marca, concentración (EDP, EDT…) ni tamaño',
+      Marca: '',
+    };
+    // Siempre va: con categoría elegida, esa; si no, las opciones para que elija.
+    plantilla['Categoría'] = catId
+      ? this.store.categoriaNombre(catId)
+      : this.store.categorias().map((c) => c.nombre).join(' | ');
+    if (!catId || this.perfume()) plantilla['Género'] = 'Masculino | Femenino | Unisex';
+    // En perfumes las notas ya van en la ficha: la descripción habla de cuándo usarlo.
+    plantilla['Descripción para la web'] =
+      !catId || this.perfume()
+        ? 'Si es perfume: dos o tres líneas sobre para qué ocasiones es (oficina, uso diario, salidas, noche, eventos) y en qué estación o clima rinde mejor. No menciones notas, aromas, ingredientes ni familia olfativa'
+        : 'Dos o tres líneas que ayuden a decidir la compra';
+    for (const c of this.store.camposCategoria(catId)) plantilla[c.label] = c.placeholder;
+    // Sin categoría elegida todavía, igual se pide la concentración por si es un perfume.
+    if (!catId) plantilla['Concentración'] = 'Solo si es perfume: Eau de Parfum, Eau de Toilette, Extrait de Parfum…';
+    plantilla['Presentación'] = 'Ej.: 100 ml';
+    return [
+      `Dame la ficha de este producto: ${producto}.`,
+      'Respondé solo con un JSON, sin texto antes ni después, usando exactamente estas claves',
+      '(los valores de ejemplo son orientativos; si no sabés un dato, dejalo vacío):',
+      JSON.stringify(plantilla, null, 2),
+    ].join('\n');
+  });
+
+  protected async copiarPedido(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.pedidoIA());
+      this.toast.ok('Pedido copiado: pegalo en Gemini y traé la respuesta acá.');
+    } catch {
+      this.toast.error('No se pudo copiar. Seleccioná el texto a mano.');
+    }
+  }
+
+  /** Reparte lo pegado en los campos del formulario. */
+  protected aplicarPegado(): void {
+    const m = leerFichaPegada(this.textoPegado());
+    if (!m.size) {
+      this.toast.error('No reconocí ningún campo. Pegá el JSON o líneas “Campo: valor”.');
+      return;
+    }
+    const usados = new Set<string>();
+    const tomar = (...claves: string[]): string | null => {
+      for (const k of claves) {
+        const v = m.get(normalizarEtiqueta(k));
+        if (v) {
+          usados.add(normalizarEtiqueta(k));
+          return v;
+        }
+      }
+      return null;
+    };
+    const f = this.form.controls;
+    let n = 0;
+    const poner = (c: FormControl<string>, v: string | null): void => {
+      if (!v) return;
+      c.setValue(v);
+      c.markAsDirty();
+      n++;
+    };
+
+    // La categoría primero: define qué campos de ficha hay.
+    const cat = tomar('categoria', 'categoría');
+    if (cat) {
+      const nc = normalizarEtiqueta(cat);
+      const c = this.store.categorias().find((x) => normalizarEtiqueta(x.nombre) === nc || x.slug === nc);
+      if (c) {
+        f.categoria_id.setValue(c.id);
+        f.categoria_id.markAsDirty();
+        n++;
+      }
+    }
+    const nombre = tomar('nombre', 'nombre del producto', 'producto');
+    // La concentración va en su campo, no en el nombre.
+    poner(f.nombre, nombre && separarGenero(nombreSinConcentracion(nombre)).nombre);
+    poner(f.marca, tomar('marca'));
+    poner(f.descripcion, tomar('descripcion para la web', 'descripcion web', 'descripcion'));
+    const pres = tomar('presentacion', 'contenido', 'tamano', 'volumen');
+    poner(f.presentacion, pres && sinPuntoFinal(pres));
+
+    const catId = f.categoria_id.value;
+    const slug = catId ? this.store.categoriaSlug(catId) : '';
+    if (esPerfume(slug)) {
+      const g = tomar('genero', 'sexo');
+      const gen = g ? generoDe(g) : null;
+      if (gen) {
+        f.genero_tipo.setValue(gen);
+        n++;
+      }
+    } else if (slug) {
+      const t = tomar('tipo');
+      if (t) {
+        const opcion = (TIPOS_POR_CATEGORIA[slug] ?? []).find((o) => normalizarEtiqueta(o) === normalizarEtiqueta(t));
+        f.genero_tipo.setValue(opcion ?? OTRO);
+        if (!opcion) f.tipo_otro.setValue(t);
+        n++;
+      }
+    }
+
+    for (const campo of this.store.camposCategoria(catId)) {
+      const v = tomar(campo.label, campo.key);
+      poner(this.fichaCtrl(campo.key), v && sinPuntoFinal(v));
+    }
+
+    if (!n) {
+      this.toast.error('No encontré campos que coincidan con este formulario.');
+      return;
+    }
+    this.cerrarPegar();
+    const sobran = [...m.keys()].filter((k) => !usados.has(k));
+    this.toast.ok(
+      `Se completaron ${n} campo${n === 1 ? '' : 's'}. Revisalos antes de guardar.` +
+        (sobran.length ? ` No usé: ${sobran.join(', ')}.` : ''),
+    );
   }
 
   // ── Fotos ──
@@ -380,17 +511,13 @@ export class ProductForm {
     }
   }
 
-  protected moverFoto(i: number, dir: -1 | 1): void {
-    this.fotos.update((l) => {
-      const j = i + dir;
-      if (j < 0 || j >= l.length) return l;
-      const copia = [...l];
-      [copia[i], copia[j]] = [copia[j], copia[i]];
-      return copia;
+  protected async quitarFoto(i: number): Promise<void> {
+    const ok = await this.confirm.pedir({
+      titulo: `¿Borrar la foto ${i + 1}?`,
+      texto: 'Se saca del producto cuando guardes los cambios.',
+      aceptar: 'Sí, borrar',
     });
-  }
-
-  protected quitarFoto(i: number): void {
+    if (!ok) return;
     const f = this.fotos()[i];
     if (f?.blob) URL.revokeObjectURL(f.url);
     this.fotos.update((l) => l.filter((_, k) => k !== i));
@@ -407,10 +534,14 @@ export class ProductForm {
 
   private datos(): DatosProducto {
     const v = this.form.getRawValue();
-    const ficha: Record<string, string> = {};
+    // Lo cargado en campos que ya no están en la ficha de la categoría se conserva
+    // (la web no lo muestra); si cambió de categoría, se descarta.
+    const p = this.producto();
+    const ficha: Record<string, string> = p && p.categoria_id === v.categoria_id ? { ...p.ficha_tecnica } : {};
     for (const campo of this.camposFicha()) {
-      const val = v.ficha[campo.key].trim();
+      const val = (this.fichaCtrl(campo.key).value as string).trim();
       if (val) ficha[campo.key] = val;
+      else delete ficha[campo.key];
     }
     return {
       categoria_id: v.categoria_id!,
@@ -425,14 +556,44 @@ export class ProductForm {
     };
   }
 
+  /** En perfumes, concentración y género van en sus campos: si quedaron en el nombre, se mueven. */
+  private moverConcentracionDelNombre(): void {
+    if (!this.perfume()) return;
+    const f = this.form.controls.nombre;
+    const { nombre, concentracion } = separarConcentracion(f.value);
+    if (concentracion) {
+      f.setValue(nombre);
+      if (this.camposFicha().some((c) => c.key === 'concentracion')) {
+        const c = this.fichaCtrl('concentracion');
+        if (!c.value.trim()) c.setValue(concentracion);
+      }
+    }
+    const sinGenero = separarGenero(f.value);
+    if (sinGenero.genero) {
+      f.setValue(sinGenero.nombre);
+      const g = this.form.controls.genero_tipo;
+      if (!g.value) g.setValue(sinGenero.genero);
+    }
+  }
+
   protected async guardar(): Promise<void> {
+    this.moverConcentracionDelNombre();
     this.intentoGuardar.set(true);
     this.form.markAllAsTouched();
-    if (this.form.invalid) {
+    if (this.hayErroresVisibles()) {
       this.toast.error(
         this.form.controls.nombre.invalid
           ? 'Escribí el nombre del producto para poder guardarlo'
           : 'Revisá los campos marcados en rojo.',
+      );
+      // Lleva al primer campo con error (puede estar más arriba en la pantalla).
+      afterNextRender(
+        () => {
+          const campo = this.host.nativeElement.querySelector<HTMLElement>('[aria-invalid="true"]');
+          campo?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          campo?.focus({ preventScroll: true });
+        },
+        { injector: this.injector },
       );
       return;
     }

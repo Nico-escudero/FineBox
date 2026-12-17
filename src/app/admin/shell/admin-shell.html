@@ -90,6 +90,8 @@
     }
   </nav>
 
+  <ad-confirm-dialog />
+
   <div class="toasts" aria-live="polite" aria-atomic="false">
     @for (t of toast.toasts(); track t.id) {
       <div class="toast" [class.err]="t.tipo === 'error'" [attr.role]="t.tipo === 'error' ? 'alert' : 'status'">

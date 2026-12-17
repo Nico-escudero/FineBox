@@ -65,7 +65,7 @@ export const ADMIN_ROUTES: Routes = [
             title: 'Ajustes · Panel FineBox',
             data: {
               titulo: 'Ajustes',
-              bajada: 'Importá tu planilla de Google Sheets (una sola vez).',
+              bajada: 'Categorías, campos de la ficha y carga de fichas en lote.',
             },
             loadComponent: () => import('./ajustes/ajustes').then((m) => m.Ajustes),
           },

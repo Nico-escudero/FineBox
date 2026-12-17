@@ -4,6 +4,8 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map, startWith } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { AdminStore } from '../shared/admin-store.service';
+import { ConfirmDialog } from '../shared/confirm-dialog';
+import { ConfirmService } from '../shared/confirm.service';
 import { ExportarService } from '../shared/exportar.service';
 import { Icon, IconName } from '../shared/icon';
 import { formato } from '../shared/precios';
@@ -19,7 +21,7 @@ interface Seccion {
 
 @Component({
   selector: 'ad-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, DolarCard],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, DolarCard, ConfirmDialog],
   templateUrl: './admin-shell.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -29,6 +31,7 @@ export class AdminShell {
   private readonly exportador = inject(ExportarService);
   protected readonly store = inject(AdminStore);
   protected readonly toast = inject(ToastService);
+  private readonly confirm = inject(ConfirmService);
 
   protected readonly secciones: Seccion[] = [
     { path: 'resumen', label: 'Resumen', corto: 'Resumen', icon: 'resumen' },
@@ -75,6 +78,13 @@ export class AdminShell {
   }
 
   protected async salir(): Promise<void> {
+    const ok = await this.confirm.pedir({
+      titulo: '¿Cerrar sesión?',
+      texto: 'Vas a tener que volver a entrar con tu mail y contraseña.',
+      aceptar: 'Cerrar sesión',
+      peligro: false,
+    });
+    if (!ok) return;
     await this.auth.signOut();
     await this.router.navigateByUrl('/admin/login');
   }

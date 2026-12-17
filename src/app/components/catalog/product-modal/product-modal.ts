@@ -30,6 +30,8 @@ const DESCRIPCION_BASE: Record<Categoria, string> = {
     'Perfume árabe original, traído del exterior. Consultanos presentaciones disponibles y precio por mayor.',
   disenador:
     'Perfume de diseñador original, traído del exterior. Consultanos presentaciones disponibles y precio por mayor.',
+  nicho:
+    'Perfume de nicho original, traído del exterior. Consultanos presentaciones disponibles y precio por mayor.',
   vs: "Producto original de Victoria's Secret, traído del exterior. Para vos o para regalar.",
   celulares: 'iPhone original. Te confirmamos capacidad, color y condición por WhatsApp.',
   parlantes: 'Parlante JBL original. Te confirmamos color y disponibilidad por WhatsApp.',
@@ -95,7 +97,7 @@ export class ProductModal {
   protected readonly ficha = computed<FilaFicha[]>(() => {
     const p = this.product();
     // Categoría sin ficha definida: se muestra lo que tenga cargado el producto.
-    const claves = FICHA_CLAVES[p.categoria] ?? Object.keys(p.ficha ?? {});
+    const claves = p.fichaClaves ?? FICHA_CLAVES[p.categoria] ?? Object.keys(p.ficha ?? {});
     return claves.map((clave) => {
       let valor = p.ficha?.[clave]?.trim() || null;
       if (!valor && clave === 'Género' && p.genero) valor = GENERO_LABEL[p.genero];

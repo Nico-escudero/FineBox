@@ -31,6 +31,7 @@ export type Database = {
       }
       categorias: {
         Row: {
+          campos: Json
           id: number
           nombre: string
           orden: number
@@ -39,6 +40,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          campos?: Json
           id?: never
           nombre: string
           orden?: number
@@ -46,6 +48,7 @@ export type Database = {
           visible_en_web?: boolean
         }
         Update: {
+          campos?: Json
           id?: never
           nombre?: string
           orden?: number

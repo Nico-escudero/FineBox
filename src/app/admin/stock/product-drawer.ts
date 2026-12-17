@@ -13,6 +13,7 @@ import {
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ScrollLockService } from '../../core/services/scroll-lock.service';
 import { AdminStore, Motivo, ProductoAdmin, nombreCompleto } from '../shared/admin-store.service';
+import { ConfirmService } from '../shared/confirm.service';
 import { Icon } from '../shared/icon';
 import { ProductForm } from '../shared/product-form/product-form';
 import { ToastService } from '../shared/toast.service';
@@ -32,6 +33,14 @@ import { ToastService } from '../shared/toast.service';
       </div>
 
       <div class="drawer-bd">
+        <!-- Lo que falta completar (se actualiza al guardar) -->
+        @if (store.faltantes().get(producto().id); as falta) {
+          <div class="falta-box" role="status">
+            <ad-icon name="alerta" />
+            <p><b>Falta completar:</b> {{ falta.join(', ') }}.</p>
+          </div>
+        }
+
         <!-- Registrar movimiento -->
         <form class="panel mov" [formGroup]="mov" (ngSubmit)="registrar()" novalidate>
           <div class="fsec">
@@ -76,50 +85,35 @@ import { ToastService } from '../shared/toast.service';
           </div>
         </form>
 
-        <!-- Ficha completa: plegada para que el panel no sea eterno -->
-        <details class="panel desp" (toggle)="$any($event.target).open && fichaCargada.set(true)">
-          <summary>
-            <span>
-              <b>Ficha del producto</b>
-              <small>Datos, foto, ficha técnica, costo y visibilidad</small>
-            </span>
-            <ad-icon name="der" class="desp-ico" />
-          </summary>
-          <!-- Se crea al abrirla la primera vez; cerrarla no pierde lo escrito. -->
-          @if (fichaCargada()) {
-            <ad-product-form [producto]="producto()" [compacto]="true" />
-          }
-        </details>
+        <!-- Ficha completa -->
+        <section class="panel desp" aria-labelledby="ficha-tit">
+          <div class="desp-hd">
+            <b id="ficha-tit">Ficha del producto</b>
+            <small>Datos, foto, ficha técnica, costo y visibilidad</small>
+          </div>
+          <ad-product-form [producto]="producto()" [compacto]="true" />
+        </section>
 
         <!-- Eliminar -->
-        @if (!confirmando()) {
-          <div class="panel peligro">
-            <p>Eliminar borra el producto, su costo, sus fotos y su historial de stock.</p>
-            <button type="button" class="btn b-bad" (click)="confirmando.set(true)">
-              <ad-icon name="basura" />
-              Eliminar producto
-            </button>
-          </div>
-        } @else {
-          <div class="panel peligro confirmar" role="alertdialog" aria-labelledby="conf-txt">
-            <p id="conf-txt">¿Seguro que querés eliminar <b>“{{ nombre(producto()) }}”</b>? No se puede deshacer.</p>
-            <button type="button" class="btn b-line" (click)="confirmando.set(false)">Cancelar</button>
-            <button type="button" class="btn b-bad-solid" [disabled]="eliminando()" (click)="eliminar()">
-              {{ eliminando() ? 'Eliminando…' : 'Sí, eliminar' }}
-            </button>
-          </div>
-        }
+        <div class="panel peligro">
+          <p>Eliminar borra el producto, su costo, sus fotos y su historial de stock.</p>
+          <button type="button" class="btn b-bad" [disabled]="eliminando()" (click)="eliminar()">
+            <ad-icon name="basura" />
+            {{ eliminando() ? 'Eliminando…' : 'Eliminar producto' }}
+          </button>
+        </div>
       </div>
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown.escape)': 'cerrar.emit()' },
+  host: { '(document:keydown.escape)': 'onEscape()' },
 })
 export class ProductDrawer {
-  private readonly store = inject(AdminStore);
+  protected readonly store = inject(AdminStore);
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly scrollLock = inject(ScrollLockService);
   private readonly toast = inject(ToastService);
+  private readonly confirm = inject(ConfirmService);
 
   readonly producto = input.required<ProductoAdmin>();
   readonly cerrar = output<void>();
@@ -128,8 +122,6 @@ export class ProductDrawer {
   private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
 
   protected readonly nombre = nombreCompleto;
-  protected readonly confirmando = signal(false);
-  protected readonly fichaCargada = signal(false);
   protected readonly eliminando = signal(false);
   protected readonly registrando = signal(false);
   protected readonly movError = signal<string | null>(null);
@@ -195,7 +187,18 @@ export class ProductDrawer {
     }
   }
 
+  /** Escape cierra el panel, salvo que haya un pop-up abierto encima. */
+  protected onEscape(): void {
+    // Escape en un pop-up (confirmar, pegar ficha) cierra solo el pop-up.
+    if (!this.confirm.pedido() && !document.querySelector('dialog[open]')) this.cerrar.emit();
+  }
+
   protected async eliminar(): Promise<void> {
+    const seguro = await this.confirm.pedir({
+      titulo: `¿Eliminar “${this.nombre(this.producto())}”?`,
+      texto: 'Se borra el producto, su costo, sus fotos y su historial de stock. No se puede deshacer.',
+    });
+    if (!seguro) return;
     this.eliminando.set(true);
     const ok = await this.store.eliminarProducto(this.producto().id);
     this.eliminando.set(false);
